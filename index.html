@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>TRIBAL INDIA — Ek Desh, Hazaar Opinions</title>
+<style>
+:root{--bg:#10151c;--panel:#18202b;--panel2:#1f2936;--line:#2c3a4b;--text:#e8eef5;--muted:#9aa8b8;--saffron:#ff9e43;--mint:#3ddc97;--coral:#ff6b6b;--slate:#8a96a8;--focus:#ffd29a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.num,.kpi .v,output,td.n{font-variant-numeric:tabular-nums}
+.skip{position:absolute;left:-999px;top:0;background:var(--saffron);color:#111;padding:6px 10px;z-index:9}
+.skip:focus{left:8px}
+:focus{outline:2px solid var(--focus);outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#141b25,#10151c)}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.brand h1{margin:0;font-size:22px;letter-spacing:.06em}
+.brand h1 span{color:var(--saffron)}
+.tag{color:var(--muted);font-style:italic}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.badge.synth{border-color:#5a4a2f;color:#ffcf99}
+.badge.day{font-size:14px;color:var(--text);border-color:var(--saffron)}
+.hdr-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--saffron)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--saffron);color:#1a1206;border-color:var(--saffron);font-weight:700}
+button.warn{border-color:#7a3b3b}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:10px;gap:10px;padding:12px 18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:24px;font-weight:700}
+.kpi .d{font-size:12px;color:var(--muted)}
+.up{color:var(--mint)}.down{color:var(--coral)}
+main.grid{display:grid;grid-template-columns:310px minmax(0,1fr) 340px;grid-gap:12px;gap:12px;padding:0 18px 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.panel h2{font-size:15px;margin:4px 0 8px;color:#fff}
+.panel h3{font-size:13px;margin:12px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px}
+.card b{color:#fff}
+.note{color:var(--muted);font-size:12px;margin:4px 0}
+.ctl{margin:8px 0}
+.ctl label{display:flex;justify-content:space-between;gap:8px}
+.ctl output{color:var(--saffron);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--saffron)}
+.chk{display:flex;gap:8px;align-items:flex-start}
+.chk input{margin-top:3px;accent-color:var(--saffron)}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.preview{border:1px dashed #4b5a6d;border-radius:8px;padding:8px;font-size:12px;color:#c9d4e0}
+.preview .lbl{color:var(--saffron);font-weight:700;text-transform:uppercase;font-size:11px}
+.trace{font-size:12px}
+.trace table,.cmp table{width:100%;border-collapse:collapse;margin-top:6px}
+.trace th,.trace td,.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left}
+td.n,th.n{text-align:right}
+.graph-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.lg-buy{background:var(--mint);border-radius:50%}
+.lg-wait{background:var(--slate);transform:rotate(45deg)}
+.lg-boy{background:var(--coral)}
+.lg-rum{border:2px solid var(--saffron);border-radius:50%;width:12px!important;height:12px!important}
+canvas#graph{width:100%;display:block;background:radial-gradient(circle at 50% 50%,#1c2633,#141b24);border-radius:12px;cursor:crosshair;touch-action:manipulation}
+#inspector{font-size:13px;margin-top:8px}
+.drv{display:grid;grid-template-columns:110px 1fr 56px;grid-gap:6px;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+.bar{height:8px;background:#253141;border-radius:4px;position:relative;overflow:hidden}
+.bar span{position:absolute;top:0;bottom:0}
+.headline{font-size:17px;font-weight:700;margin:6px 0}
+.caption{font-size:15px;color:#ffd9b0;margin:4px 0}
+.persona-tag{font-size:12px;color:var(--muted)}
+.facts{font-size:12px;background:#121922;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#cfe0f0}
+.chatcard{background:#0f2a22;border:1px solid #23503f;border-radius:10px;padding:8px;margin-top:8px;font-size:12px}
+.chatcard .msg{background:#173b2f;border-radius:8px;padding:4px 8px;margin:4px 0;max-width:92%}
+.meme{margin-top:8px;border-radius:10px;padding:10px;text-align:center;background:repeating-linear-gradient(45deg,#2a1e12,#2a1e12 10px,#33240f 10px,#33240f 20px);border:1px solid #6b4a1d}
+.meme .t{font-size:20px;font-weight:800;color:var(--saffron);text-transform:uppercase;letter-spacing:.04em}
+.feed{list-style:none;padding:0;margin:0;max-height:240px;overflow:auto;font-size:12px}
+.feed li{border-bottom:1px solid var(--line);padding:5px 0}
+.feed .fd{color:var(--saffron);font-weight:700}
+#awards{list-style:none;padding:0;margin:0;font-size:12px}
+#awards li{padding:3px 0}
+.bottom{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-gap:14px;gap:14px;margin:0 18px 12px}
+canvas#timeline{width:100%;height:150px;display:block;background:#121922;border-radius:10px}
+#historyList{list-style:none;padding:0;margin:8px 0 0;font-size:12px;max-height:180px;overflow:auto}
+#historyList li{padding:3px 0;border-bottom:1px solid var(--line)}
+.cmp{font-size:12px}
+.research{margin:0 18px 18px}
+.research summary{cursor:pointer;font-weight:700;padding:4px 0}
+.research pre{white-space:pre-wrap;background:#121922;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}
+.status{min-height:18px;font-size:12px;color:#ffcf99;margin:4px 0}
+.confirm-bar{background:#3a2a14;border:1px solid var(--saffron);border-radius:8px;padding:6px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+dialog:not([open]){display:none}
+dialog.dlg-fallback{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:50;margin:0;padding:16px;box-shadow:0 0 0 100vmax rgba(5,8,12,.7);max-height:90vh;overflow:auto}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--saffron);border-radius:14px;max-width:560px;width:calc(100% - 24px)}
+dialog::backdrop{background:rgba(5,8,12,.7)}
+.win{color:var(--mint)}.loss{color:var(--coral)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.research-mode .comedy{display:none!important}
+body:not(.research-mode) .research-only{display:none}
+/* Older browsers without flexbox gap (Safari < 14.1, Chrome < 84): approximate spacing with margins. inset support ships alongside flex gap. */
+@supports not (inset:0){header.top>*,.brand>*,.hdr-controls>*,.btnrow>*,.graph-head>*,.legend>*,.confirm-bar>*,.chk>*{margin-right:8px;margin-bottom:6px}}
+.compat{margin:10px 18px;padding:10px 12px;border:1px solid var(--saffron);border-radius:10px;background:#3a2a14;color:#ffe2bf}
+@media (max-width:1180px){main.grid{grid-template-columns:300px minmax(0,1fr)}main.grid .news{grid-column:1/-1}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){main.grid{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:20px}header.top{padding:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#controls">Skip to controls</a>
+<header class="top">
+  <div class="brand">
+    <h1>TRIBAL <span>INDIA</span></h1>
+    <span class="tag">Ek Desh, Hazaar Opinions</span>
+    <span class="badge synth" title="Fictional, synthetic, uncalibrated population">Synthetic society · model experiment, not a forecast</span>
+  </div>
+  <div class="hdr-controls">
+    <label>Scenario <select id="scenario" aria-label="Scenario"></select></label>
+    <span id="dayBadge" class="badge day num" aria-live="polite">Day 0 / 10</span>
+    <button id="pauseBtn" disabled>⏸ Pause</button>
+    <label class="chk"><input type="checkbox" id="researchToggle"> Research mode</label>
+  </div>
+</header>
+<div id="compatBanner" class="compat" role="alert">Loading TRIBAL INDIA… If this message stays visible, this browser is too old to run the demo. Please use Chrome or Edge 84+, Firefox 63+ or Safari 14.1+ (2020 or newer).</div>
+<noscript><div class="compat">TRIBAL INDIA needs JavaScript enabled. Everything runs locally; nothing is sent anywhere.</div></noscript>
+<div id="confirmArea" style="padding:0 18px"></div>
+<section class="kpis" aria-label="Key metrics">
+  <div class="kpi"><div class="l">Buyers</div><div class="v" id="kBuy">–</div><div class="d" id="kBuyD"></div></div>
+  <div class="kpi"><div class="l">Average trust</div><div class="v" id="kTrust">–</div><div class="d" id="kTrustD"></div></div>
+  <div class="kpi"><div class="l">Boycotting</div><div class="v" id="kBoy">–</div><div class="d" id="kBoyD"></div></div>
+  <div class="kpi"><div class="l">Contribution (not profit)</div><div class="v" id="kContrib">–</div><div class="d" id="kContribD"></div></div>
+  <div class="kpi"><div class="l">Mandate</div><div class="v" id="kScore">–</div><div class="d" id="kScoreD"></div></div>
+</section>
+<main class="grid">
+  <aside id="controls" class="panel" aria-label="Actions">
+    <div id="scenCard" class="card"></div>
+    <h2>Your policy (next day)</h2>
+    <div class="ctl"><label for="fee"><span>Surcharge fee</span><output id="feeOut" for="fee"></output></label><input type="range" id="fee" min="0" max="60" step="1"></div>
+    <div class="ctl"><label for="explain"><span>Transparency (explained)</span><output id="explainOut" for="explain"></output></label><input type="range" id="explain" min="0" max="100" step="5"></div>
+    <div class="ctl"><label for="credit"><span>Loyalty credit</span><output id="creditOut" for="credit"></output></label><input type="range" id="credit" min="0" max="30" step="1"></div>
+    <div class="ctl chk"><input type="checkbox" id="option"><label for="option" id="optionLabel" style="display:block"></label></div>
+    <div id="preview" class="preview" aria-live="polite"></div>
+    <div class="btnrow"><button id="stepBtn" class="primary">Commit day ▶</button><button id="autoBtn">⏩ Auto-run</button></div>
+    <div class="btnrow"><button id="undoBtn">↶ Undo last day</button><button id="resetBtn" class="warn">⟲ Reset run</button></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <h3>Cards</h3>
+    <div class="btnrow">
+      <button id="chaosBtn" title="Adds a logged manual shock of 1.0 to the next committed day">☄ Apocalypse card</button>
+      <button id="apologyBtn" title="Sets transparency 100% and credit ₹10">🙏 Apology preset</button>
+      <button id="challengeBtn" title="Sets a high fee with no explanation">🎯 Challenge preset</button>
+    </div>
+    <p id="chaosNote" class="note"></p>
+    <h2>Local planner agent</h2>
+    <p class="note">Bounded search: ≤72 valid actions, ≤2-day lookahead through the same engine. Deterministic. Not an LLM, no network, no API key.</p>
+    <div class="btnrow"><button id="planStepBtn">🤖 Planner: 1 turn</button><button id="planAutoBtn">🤖 Planner: auto-run</button></div>
+    <div id="trace" class="trace" aria-live="polite"></div>
+  </aside>
+
+  <section class="panel" aria-label="Society network">
+    <div class="graph-head">
+      <h2>Society graph <span class="note">(144 synthetic citizens · 8 behavioural tribes)</span></h2>
+      <div class="legend"><span><i class="lg-buy"></i>Buys</span><span><i class="lg-wait"></i>Waits</span><span><i class="lg-boy"></i>Boycotts</span><span><i class="lg-rum"></i>Rumour exposure</span></div>
+    </div>
+    <canvas id="graph" role="img" aria-label="Network of 144 synthetic citizens grouped by tribe. Use the citizen selector below for keyboard access."></canvas>
+    <div class="ctl"><label for="citizen" style="justify-content:flex-start">Inspect citizen&nbsp;</label><select id="citizen" style="width:100%"></select></div>
+    <div id="inspector" aria-live="polite"></div>
+  </section>
+
+  <aside class="panel news" aria-label="Newsroom">
+    <h2>Newsroom</h2>
+    <div class="comedy">
+      <div class="btnrow">
+        <label>Commentator <select id="persona"></select></label>
+        <button id="rouletteBtn" title="Deterministic per-day persona pick">🎲 Roulette</button>
+      </div>
+      <div class="btnrow">
+        <button id="speakBtn">🔊 Speak</button><button id="stopBtn">⏹ Stop</button>
+        <label class="chk"><input type="checkbox" id="muteToggle"> Mute</label>
+        <label class="chk"><input type="checkbox" id="autoSpeak"> Auto-speak</label>
+      </div>
+      <label class="note">Device voice <select id="voice" style="max-width:220px"></select></label>
+    </div>
+    <div id="headline" class="headline"></div>
+    <div class="comedy"><div id="personaTag" class="persona-tag"></div><p id="caption" class="caption"></p></div>
+    <p id="facts" class="facts num"></p>
+    <div id="chat" class="comedy"></div>
+    <div id="meme" class="comedy"></div>
+    <p class="note comedy">Original parody characters. Fictional headlines generated from the simulation log, not real news.</p>
+    <h3>Feed</h3>
+    <ol id="feed" class="feed" aria-label="Round feed, newest first"></ol>
+    <h3>Achievements (this branch)</h3>
+    <ul id="awards"></ul>
+  </aside>
+</main>
+
+<section class="bottom">
+  <div class="panel">
+    <h2>Timeline <span class="note">buyers % · boycott % · mandate</span></h2>
+    <canvas id="timeline" role="img" aria-label="Line chart of buyers, boycott and mandate by day"></canvas>
+    <ol id="historyList" aria-label="Committed days"></ol>
+  </div>
+  <div class="panel cmp">
+    <h2>Comparisons</h2>
+    <div class="btnrow"><button id="matchBtn">⚖ Human vs Planner (matched)</button><button id="presetBtn">Fixed-policy presets</button></div>
+    <div id="compareOut"></div>
+  </div>
+</section>
+
+<details class="panel research" id="researchDrawer">
+  <summary>Research drawer — assumptions, formulas, limitations, export</summary>
+  <div class="btnrow"><button id="exportJson">⬇ Export JSON</button><button id="exportCsv">⬇ Export CSV</button></div>
+  <div id="researchBody"></div>
+</details>
+
+<dialog id="endDlg" aria-labelledby="endTitle"><div id="endBody"></div></dialog>
+
+<script>
+'use strict';
+/* ===================== TRIBAL INDIA ENGINE (pure, deterministic, no DOM) =====================
+   Reconstructed from docs/03_SIMULATION.md because the original baseline index.html was not supplied.
+   All numbers shown in the UI are computed from this state. Synthetic and uncalibrated. */
+const APP_VERSION='1.1.0';
+const MODEL_VERSION='TI-model-1.1 (baseline equations + P0 scenario options)';
+const SEED=2026, N=144, DAYS=10;
+const LIMITS={fee:[0,60],credit:[0,30],explain:[0,100]};
+const ACTION_KEYS=['fee','explain','credit','option'];
+
+const TRIBES=[
+  {id:0,name:'Bargain Brigade',price:1.35,fair:0.9,peer:0.8},
+  {id:1,name:'Loyal Regulars',price:0.7,fair:0.8,peer:0.6},
+  {id:2,name:'Forward Factory',price:1.0,fair:1.0,peer:1.45},
+  {id:3,name:'Skeptical Auditors',price:0.9,fair:1.4,peer:0.9},
+  {id:4,name:'Budget Planners',price:1.2,fair:0.95,peer:0.7},
+  {id:5,name:'Trend Chasers',price:0.85,fair:0.8,peer:1.35},
+  {id:6,name:'Convenience Seekers',price:0.75,fair:0.7,peer:0.9},
+  {id:7,name:'Fairness Warriors',price:0.95,fair:1.5,peer:1.1}
+];
+/* absorb = synthetic ability to absorb a price change (higher = less sensitive). Not derived from identity. */
+const PROFILES=[
+  {id:0,name:'Student',absorb:0.75},
+  {id:1,name:'Gig worker',absorb:0.8},
+  {id:2,name:'Household budget manager',absorb:0.95},
+  {id:3,name:'Young professional',absorb:1.2},
+  {id:4,name:'Retired pensioner',absorb:0.9},
+  {id:5,name:'Small shop owner',absorb:1.1}
+];
+const LOW_BUDGET_ABSORB=0.83;
+
+const SCENARIOS={
+  chai:{id:'chai',name:'Chai & snacks delivery',role:'You run a neighbourhood chai-and-samosa delivery app.',unit:'order',base:120,cost:95,scale:24,defaultFee:25,
+    option:{key:'bundle',label:'Value bundle (free biscuit pack)',describe:'+0.12 to every citizen’s decision score; costs ₹6 extra variable cost per actual buyer.'},
+    schedule:[{day:4,shock:0.4,label:'Viral “hidden charges” reel (synthetic scenario shock)'}]},
+  commute:{id:'commute',name:'Daily commute crisis',role:'You run a shared e-rickshaw and shuttle service.',unit:'ride',base:40,cost:32,scale:13,defaultFee:15,
+    option:{key:'offPeak',label:'Off-peak discount (₹5, flexible riders)',describe:'₹5 off for citizens with a flexible schedule (synthetic trait, about half). Their effective price drops; you absorb ₹5 per eligible buyer.'},
+    schedule:[{day:6,shock:0.35,label:'Monsoon waterlogging rumour (synthetic scenario shock)'}]},
+  campus:{id:'campus',name:'Campus canteen chaos',role:'You manage a college canteen.',unit:'meal',base:80,cost:62,scale:18,defaultFee:20,
+    option:{key:'mealSupport',label:'Meal support (₹8, low-budget)',describe:'₹8 extra credit for citizens whose synthetic budget factor ≤ 0.83 (students, gig workers). You absorb ₹8 per eligible buyer.'},
+    schedule:[{day:5,shock:0.3,label:'Exam-week hostel group-chat panic (synthetic scenario shock)'}]}
+};
+
+const FORMULAS=[
+  'net_i = (fee − credit − optionDiscount_i) / scale ;  transparency = explain / 100',
+  'peer_i = share of linked citizens boycotting (previous day)',
+  'rumour_i = clamp01(0.53·rumour_i + 0.34·mean linked rumour + 0.25·max(0,net_i)(1−transparency) + 0.5·shock − 0.24·transparency)',
+  'fairness_i = max(0,net_i)(1−transparency) × tribe fairness multiplier',
+  'trust_i = clamp01(trust_i + 0.10(transparency−0.35) − 0.105·fairness_i − 0.065·rumour_i − 0.045·peer_i + 0.04 if net_i≤0)',
+  'score_i = 0.60 + bias_i − 0.56·net_i·sensitivity_i − 0.37·fairness_i − 0.58·peer_i·tribe peer mult − 0.48·rumour_i + 0.85(trust_i−0.5) + habit (+0.10 buy / −0.12 boycott) [+0.12 chai bundle]',
+  'state: score > 0.28 buy ; score < −0.12 boycott ; otherwise wait (synchronous update from previous-day states)',
+  'round contribution = Σ over actual buyers (base + fee − credit − optionDiscount_i − variable cost [− ₹6 bundle]) — contribution, not profit',
+  'mandate = round(100 × [0.40·mean trust + 0.35·buyers/144 + 0.25·clamp01(total / (144·(base−cost)·day))]) ; day 0 contribution term = 0',
+  'win at day 10: mandate ≥ 60 AND cumulative contribution ≥ ₹0 AND boycotters ≤ 36'
+];
+const LIMITATIONS=[
+  'Fictional synthetic population of 144 evenly distributed citizens; not representative of India or any real group.',
+  'Coefficients are illustrative defaults, not empirically estimated or calibrated; outputs are model experiments, not forecasts.',
+  'Tribes are behavioural archetypes; budget profiles are synthetic and assigned independently of any identity attribute.',
+  'Contribution excludes fixed costs and taxes; it is not profit.',
+  'Rumour is a scalar exposure, not natural-language transmission. Driver attribution is the signed score components of the model, not proven causality.',
+  'The planner is a bounded 2-day lookahead search, not a globally optimal strategy and not an LLM.',
+  'The original baseline index.html was unavailable; the engine was reconstructed from documented equations (see STATUS.md).'
+];
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function clamp(x,lo,hi){return Math.min(hi,Math.max(lo,x))}
+function clamp01(x){return clamp(x,0,1)}
+function r4(x){return Math.round(x*10000)/10000}
+function deepFreeze(o){if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.freeze(o);for(const k of Object.keys(o))deepFreeze(o[k])}return o}
+function resolveScenario(ref){if(ref&&typeof ref==='object'&&ref.id&&SCENARIOS[ref.id])return SCENARIOS[ref.id];if(typeof ref==='string'&&Object.prototype.hasOwnProperty.call(SCENARIOS,ref))return SCENARIOS[ref];return SCENARIOS.chai}
+
+function createWorld(seed,scenarioId){
+  seed=seed===undefined?SEED:seed;scenarioId=scenarioId||'chai';
+  const rnd=mulberry32(seed);const agents=[];
+  for(let i=0;i<N;i++){
+    const t=i%8,profile=Math.floor(i/24),k=Math.floor(i/8);
+    const ang0=t/8*2*Math.PI-Math.PI/2,cx=0.5+0.34*Math.cos(ang0),cy=0.5+0.34*Math.sin(ang0);
+    const rr=0.105*Math.sqrt((k+0.5)/18),ang=k*2.39996;
+    agents.push({id:i,t,profile,x:r4(cx+rr*Math.cos(ang)),y:r4(cy+rr*Math.sin(ang)),
+      trust:0.69+0.22*rnd(),bias:(rnd()-0.5)*0.24,sensitivity:r4(TRIBES[t].price/PROFILES[profile].absorb),
+      state:rnd()<0.87?'buy':'wait',rumour:0,peer:0,score:0,drivers:{},links:[],
+      flexible:(hashStr(seed+':flex:'+i)&1)===1});
+  }
+  function pick(arr,n){const a=arr.slice(),out=[];for(let j=0;j<n;j++)out.push(a.splice(Math.floor(rnd()*a.length),1)[0]);return out}
+  for(const c of agents){
+    const same=agents.filter(o=>o.t===c.t&&o.id!==c.id).map(o=>o.id);
+    const other=agents.filter(o=>o.t!==c.t).map(o=>o.id);
+    c.links=pick(same,4).concat(pick(other,3));
+  }
+  return {seed,agents,day:0,total:0,events:[],last:null,scenario:scenarioId,changes:null};
+}
+
+/* Legacy clamping normaliser (kept for baseline tests; NOT the trust boundary — use validateAction). */
+function normalize(a){
+  a=a||{};const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
+  return {fee:Math.round(clamp(num(a.fee,0),0,60)),explain:Math.round(clamp(num(a.explain,0),0,100)),credit:Math.round(clamp(num(a.credit,0),0,30)),shock:clamp(num(a.shock,0),0,1),option:a.option===true};
+}
+
+/* Strict validator: exact allowlisted keys, finite integers, ranges, boolean option. Shocks are never accepted. */
+function validateAction(raw,scenarioRef){
+  const s=resolveScenario(scenarioRef);
+  if(raw===null||typeof raw!=='object'||Array.isArray(raw))return {ok:false,error:'Action must be a plain object'};
+  if(Object.getPrototypeOf(raw)!==Object.prototype&&Object.getPrototypeOf(raw)!==null){/* allow objects from other realms */ if(Object.prototype.toString.call(raw)!=='[object Object]')return {ok:false,error:'Action must be a plain object'}}
+  for(const k of Object.keys(raw)){if(k==='shock')return {ok:false,error:'Shocks are exogenous and cannot be chosen by an actor'};if(!ACTION_KEYS.includes(k))return {ok:false,error:'Unknown key: '+k}}
+  const out={};
+  for(const k of ['fee','explain','credit']){
+    const v=raw[k];
+    if(typeof v!=='number'||!Number.isFinite(v))return {ok:false,error:k+' must be a finite number'};
+    if(!Number.isInteger(v))return {ok:false,error:k+' must be a whole number'};
+    const [lo,hi]=LIMITS[k];if(v<lo||v>hi)return {ok:false,error:k+' out of range '+lo+'..'+hi};
+    out[k]=v;
+  }
+  if('option' in raw){if(typeof raw.option!=='boolean')return {ok:false,error:'option must be true or false'};if(raw.option&&!s.option)return {ok:false,error:'Scenario has no option'};out.option=raw.option}else out.option=false;
+  return {ok:true,action:Object.freeze(out)};
+}
+
+function individualDiscount(optKey,c){
+  if(optKey==='offPeak'&&c.flexible)return 5;
+  if(optKey==='mealSupport'&&PROFILES[c.profile].absorb<=LOW_BUDGET_ABSORB)return 8;
+  return 0;
+}
+function eligibleCount(world,scenarioRef){const s=resolveScenario(scenarioRef);if(!s.option)return 0;return world.agents.filter(c=>individualDiscount(s.option.key,c)>0).length}
+
+function stepWorld(world,rawAction,scenarioRef,ctx){
+  const s=resolveScenario(scenarioRef!==undefined?scenarioRef:world.scenario);
+  if(world.day>=DAYS)return world;
+  const a=normalize(rawAction),tr=a.explain/100,prev=world.agents;
+  const opt=a.option&&s.option?s.option.key:null;
+  let contribution=0,buy=0,discountInr=0,optionCostInr=0,eligible=0,eligibleBuyers=0;
+  const joined=[],returned=[],redeemed=[];
+  const agents=new Array(prev.length);
+  for(let i=0;i<prev.length;i++){
+    const c=prev[i],tribe=TRIBES[c.t];
+    const disc=individualDiscount(opt,c);if(disc>0)eligible++;
+    const net=(a.fee-a.credit-disc)/s.scale,pos=Math.max(0,net)*(1-tr);
+    let boy=0,lr=0;for(const j of c.links){const o=prev[j];if(o.state==='boycott')boy++;lr+=o.rumour}
+    const peer=boy/c.links.length;lr/=c.links.length;
+    const rumour=clamp01(0.53*c.rumour+0.34*lr+0.25*pos+0.5*a.shock-0.24*tr);
+    const fairness=pos*tribe.fair;
+    const trust=clamp01(c.trust+0.10*(tr-0.35)-0.105*fairness-0.065*rumour-0.045*peer+(net<=0?0.04:0));
+    const drivers={bias:c.bias,affordability:-0.56*net*c.sensitivity,fairness:-0.37*fairness,peer:-0.58*peer*tribe.peer,rumour:-0.48*rumour,trust:0.85*(trust-0.5),habit:c.state==='buy'?0.10:c.state==='boycott'?-0.12:0};
+    if(opt==='bundle')drivers.bundle=0.12;
+    let score=0.60;for(const k in drivers)score+=drivers[k];
+    const state=score>0.28?'buy':score<-0.12?'boycott':'wait';
+    if(state==='buy'){buy++;contribution+=s.base+a.fee-a.credit-disc-s.cost-(opt==='bundle'?6:0);discountInr+=disc;if(opt==='bundle')optionCostInr+=6;if(disc>0)eligibleBuyers++}
+    if(state==='boycott'&&c.state!=='boycott')joined.push(c.id);
+    if(c.state==='boycott'&&state!=='boycott'){returned.push(c.id);if(state==='buy')redeemed.push(c.id)}
+    agents[i]=Object.assign({},c,{trust,rumour,peer,score,drivers,state,effFeeInr:a.fee-a.credit-disc});
+  }
+  const prevBuy=prev.reduce((n,c)=>n+(c.state==='buy'?1:0),0);
+  const last={action:a,contribution,buyers:buy,grossInr:buy*(s.base+a.fee),creditInr:buy*a.credit,discountInr,variableCostInr:buy*s.cost,optionCostInr,eligible,eligibleBuyers};
+  const next={seed:world.seed,agents,day:world.day+1,total:world.total+contribution,events:[],last,scenario:s.id,changes:{joined,returned,redeemed,buyDelta:buy-prevBuy}};
+  next.events=deriveEvents(world,next,s,(ctx&&ctx.branch)||'main');
+  return next;
+}
+
+function stats(world,scenarioRef){
+  const s=resolveScenario(scenarioRef!==undefined?scenarioRef:world.scenario);
+  let buy=0,wait=0,boycott=0,tr=0,ru=0;
+  for(const c of world.agents){if(c.state==='buy')buy++;else if(c.state==='boycott')boycott++;else wait++;tr+=c.trust;ru+=c.rumour}
+  const n=world.agents.length,trust=tr/n,rumour=ru/n;
+  const reference=n*(s.base-s.cost)*world.day;
+  const contribTerm=world.day===0||reference<=0?0:clamp01(world.total/reference);
+  const score=Math.round(100*(0.40*trust+0.35*buy/n+0.25*contribTerm));
+  const terminal=world.day>=DAYS;
+  const gates={mandate:score>=60,contribution:world.total>=0,boycott:boycott<=36};
+  return {day:world.day,buy,wait,boycott,trust,rumour,participation:buy/n,contribution:world.last?world.last.contribution:0,total:world.total,reference,score,terminal,gates,win:terminal&&gates.mandate&&gates.contribution&&gates.boycott};
+}
+
+function deriveEvents(prev,w,s,branch){
+  const a=stats(prev,s),b=stats(w,s),ev=[];let k=0;
+  const actionId=s.id+'/'+branch+'/d'+w.day+'/action';
+  const push=(type,actorIds,before,after,details)=>ev.push({id:s.id+'/'+branch+'/d'+w.day+'/'+(k++),day:w.day,type,actorIds,actionId,metricBefore:before,metricAfter:after,details});
+  const ch=w.changes;
+  if(w.last.action.shock>0)push('shock',[],null,w.last.action.shock,{shock:w.last.action.shock});
+  if(b.buy!==a.buy)push('participation_change',[],a.buy,b.buy,{delta:b.buy-a.buy});
+  if(ch.joined.length)push('boycott_join',ch.joined.slice(),a.boycott,b.boycott,{count:ch.joined.length});
+  if(ch.returned.length)push('boycott_return',ch.returned.slice(),a.boycott,b.boycott,{count:ch.returned.length,toBuy:ch.redeemed.length});
+  if(b.rumour>0.25)push('rumour_high',[],r4(a.rumour),r4(b.rumour),{exposurePct:Math.round(b.rumour*100)});
+  const dt=b.trust-a.trust;
+  if(dt<=-0.02)push('trust_drop',[],r4(a.trust),r4(b.trust),{deltaPct:Math.round(dt*100)});
+  else if(dt>=0.02)push('trust_recovery',[],r4(a.trust),r4(b.trust),{deltaPct:Math.round(dt*100)});
+  if(w.last.contribution<0)push('negative_contribution',[],null,w.last.contribution,{inr:w.last.contribution});
+  if(w.day>=DAYS)push('game_result',[],null,b.win?'win':'loss',{gates:b.gates,score:b.score,total:w.total,boycott:b.boycott});
+  return ev;
+}
+
+/* ---------- Fixed-policy comparison (constant policies, fresh day-0 world, NO shocks) ---------- */
+function branches(scenarioRef,policy){
+  const s=resolveScenario(scenarioRef),p=normalize(policy);
+  const presets=[
+    {label:'Your current policy, held constant',action:{fee:p.fee,explain:p.explain,credit:p.credit,option:p.option}},
+    {label:'No fee, full transparency',action:{fee:0,explain:100,credit:0,option:false}},
+    {label:'Default fee, no explanation',action:{fee:s.defaultFee,explain:0,credit:0,option:false}},
+    {label:'Maximum fee ₹60, opaque',action:{fee:60,explain:0,credit:0,option:false}}
+  ];
+  return presets.map(pr=>{let w=createWorld(SEED,s.id);for(let d=0;d<DAYS;d++)w=stepWorld(w,Object.assign({},pr.action,{shock:0}),s);const st=stats(w,s);
+    return {label:pr.label,action:pr.action,total:w.total,score:st.score,buy:st.buy,boycott:st.boycott,trust:r4(st.trust),win:st.win}});
+}
+
+/* ---------- Session: immutable history, undo, reset, awards ---------- */
+function scheduledShock(scenarioRef,day){const s=resolveScenario(scenarioRef);return s.schedule.filter(x=>x.day===day).reduce((m,x)=>m+x.shock,0)}
+
+const AWARDS=[
+  {id:'first_chai',name:'Chai pe Charcha',desc:'Committed the first day',test:x=>x.world.day===1},
+  {id:'glass_house',name:'Glass House',desc:'Charged a fee and explained it 100%',test:x=>x.action.explain===100&&x.action.fee>0},
+  {id:'rumour_mill',name:'Rumour Mill',desc:'Average rumour exposure above 25%',test:x=>x.stats.rumour>0.25},
+  {id:'discount_devta',name:'Discount ka Devta',desc:'A day with negative contribution',test:x=>x.world.last.contribution<0},
+  {id:'redemption_arc',name:'Redemption Arc',desc:'A boycotting citizen came back to buy',test:x=>x.world.changes.redeemed.length>0},
+  {id:'ceo_apocalypse',name:'CEO of Apocalypse',desc:'72+ citizens boycotting at once',test:x=>x.stats.boycott>=72},
+  {id:'janta_janardhan',name:'Janta Janardhan',desc:'Won the 10-day mandate',test:x=>x.stats.win}
+];
+function awardSet(history){const set=new Set();for(const e of history)for(const id of e.awards)set.add(id);return set}
+function evaluateAwards(history,candidate){const have=awardSet(history);return AWARDS.filter(a=>!have.has(a.id)&&a.test(candidate)).map(a=>a.id)}
+
+function createSession(scenarioId,opts){
+  opts=opts||{};const s=resolveScenario(scenarioId);const seed=opts.seed===undefined?SEED:opts.seed;
+  const world=createWorld(seed,s.id);
+  const entry={day:0,world,action:null,actor:null,shock:0,shockSources:{scheduled:0,manual:0},stats:stats(world,s),events:[],awards:[],trace:null};
+  return deepFreeze({schemaVersion:1,modelVersion:MODEL_VERSION,scenarioId:s.id,seed,branch:opts.branch||'human',shockSchedule:s.schedule,history:[entry]});
+}
+function currentEntry(session){return session.history[session.history.length-1]}
+function commitTurn(session,raw,opts){
+  opts=opts||{};const s=resolveScenario(session.scenarioId),cur=currentEntry(session);
+  if(cur.world.day>=DAYS)return {ok:false,error:'Game over: no actions after day '+DAYS};
+  const v=validateAction(raw,s);if(!v.ok)return v;
+  const manual=opts.manualShock===undefined?0:opts.manualShock;
+  if(typeof manual!=='number'||!Number.isFinite(manual)||manual<0||manual>1)return {ok:false,error:'Manual shock must be 0..1'};
+  const day=cur.world.day+1,sched=scheduledShock(s,day),shock=Math.min(1,sched+manual);
+  const world=stepWorld(cur.world,Object.assign({},v.action,{shock}),s,{branch:session.branch});
+  const entry={day,world,action:v.action,actor:opts.actor||'human',shock,shockSources:{scheduled:sched,manual},stats:stats(world,s),events:world.events,awards:[],trace:opts.trace||null};
+  entry.awards=evaluateAwards(session.history,entry);
+  return {ok:true,session:deepFreeze(Object.assign({},session,{history:session.history.concat([entry])}))};
+}
+function undo(session){if(session.history.length<=1)return session;return deepFreeze(Object.assign({},session,{history:session.history.slice(0,-1)}))}
+function resetSession(session){return createSession(session.scenarioId,{seed:session.seed,branch:session.branch})}
+
+/* ---------- Local planner (bounded, deterministic, no LLM) ---------- */
+function actionKey(a){const p=n=>String(n).padStart(3,'0');return 'f'+p(a.fee)+'-e'+p(a.explain)+'-c'+p(a.credit)+'-o'+(a.option?1:0)}
+function enumerateActions(scenarioRef){
+  const s=resolveScenario(scenarioRef),d=s.defaultFee;
+  const fees=[...new Set([0,Math.round(d/2),d,Math.min(60,d*2)])];
+  const out=[],seen=new Set();
+  for(const fee of fees)for(const explain of [20,70,100])for(const credit of [0,5,10])for(const option of (s.option?[false,true]:[false])){
+    const v=validateAction({fee,explain,credit,option},s);if(!v.ok)continue;const k=actionKey(v.action);if(seen.has(k))continue;seen.add(k);out.push(v.action);
+  }
+  return out.slice(0,72);
+}
+function observe(world,scenarioRef){
+  const s=resolveScenario(scenarioRef),st=stats(world,s);
+  const tribes=TRIBES.map(t=>{const m=world.agents.filter(a=>a.t===t.id);return {tribe:t.name,buy:m.filter(a=>a.state==='buy').length,boycott:m.filter(a=>a.state==='boycott').length,trust:r4(m.reduce((x,a)=>x+a.trust,0)/m.length)}});
+  return {day:world.day,daysRemaining:DAYS-world.day,seed:world.seed,scenario:s.id,
+    metrics:{buy:st.buy,wait:st.wait,boycott:st.boycott,trust:r4(st.trust),rumour:r4(st.rumour),total:world.total,score:st.score},
+    tribes,visibleSchedule:s.schedule.filter(x=>x.day>world.day),limits:LIMITS,option:s.option?s.option.key:null,
+    assumptions:'Synthetic population; projections use the same engine and the publicly visible scenario shock schedule; manual chaos cards are not foreseen.'};
+}
+function evaluateCandidate(world,s,cand){
+  const h=Math.min(2,DAYS-world.day);let w=world,first=null;
+  for(let k=0;k<h;k++){w=stepWorld(w,Object.assign({},cand,{shock:scheduledShock(s,w.day+1)}),s,{branch:'preview'});if(k===0)first={score:stats(w,s).score,buy:stats(w,s).buy,total:w.total}}
+  const st=stats(w,s);
+  return {action:cand,key:actionKey(cand),horizon:h,projectedScore:st.score,projectedTotal:w.total,projectedBuy:st.buy,projectedBoycott:st.boycott,netFee:cand.fee-cand.credit,projectedDay1:first};
+}
+function compareEvaluations(a,b){
+  if(b.projectedScore!==a.projectedScore)return b.projectedScore-a.projectedScore;
+  if(b.projectedTotal!==a.projectedTotal)return b.projectedTotal-a.projectedTotal;
+  if(a.netFee!==b.netFee)return a.netFee-b.netFee;
+  return a.key<b.key?-1:a.key>b.key?1:0;
+}
+function plan(world,scenarioRef){
+  const s=resolveScenario(scenarioRef);
+  if(world.day>=DAYS)return {ok:false,error:'Game over: planner has no turn after day '+DAYS};
+  const obs=observe(world,s),cands=enumerateActions(s);
+  const evals=cands.map(c=>evaluateCandidate(world,s,c)).sort(compareEvaluations);
+  const best=evals[0];
+  const rationale='Chose '+best.key+': projected mandate '+best.projectedScore+' and cumulative contribution ₹'+best.projectedTotal+' after '+best.horizon+' day(s) — highest of '+evals.length+' valid candidates (tie-break: contribution, lower net fee, key). Projection, not an observed result.';
+  return {ok:true,action:best.action,candidateCount:evals.length,horizon:best.horizon,top3:evals.slice(0,3),chosen:best,rationale,observation:obs};
+}
+function executeAgentTurn(session,opts){
+  opts=opts||{};const s=resolveScenario(session.scenarioId),cur=currentEntry(session);
+  const p=plan(cur.world,s);if(!p.ok)return p;
+  const v=validateAction(Object.assign({},p.action),s);if(!v.ok)return {ok:false,error:'Planner produced invalid action: '+v.error};
+  const trace={observation:{day:p.observation.day,metrics:p.observation.metrics,visibleSchedule:p.observation.visibleSchedule},candidateCount:p.candidateCount,horizon:p.horizon,top3:p.top3,chosen:p.chosen,rationale:p.rationale};
+  return commitTurn(session,v.action,{actor:'planner',trace,manualShock:opts.manualShock||0});
+}
+
+/* ---------- Matched comparison: independent planner branch from the same day-0 snapshot ---------- */
+function summarize(session){
+  const e=currentEntry(session);
+  return {branch:session.branch,days:e.day,buy:e.stats.buy,boycott:e.stats.boycott,trust:r4(e.stats.trust),total:e.stats.total,score:e.stats.score,win:e.stats.win,gates:e.stats.gates,
+    actors:[...new Set(session.history.slice(1).map(h=>h.actor))],
+    actions:session.history.slice(1).map(h=>({day:h.day,actor:h.actor,action:h.action,shock:h.shock,buy:h.stats.buy,boycott:h.stats.boycott,score:h.stats.score,contribution:h.stats.contribution}))};
+}
+function runMatchedComparison(human){
+  const days=human.history.length-1;
+  let p=createSession(human.scenarioId,{seed:human.seed,branch:'planner'});
+  for(let d=1;d<=days;d++){const r=executeAgentTurn(p,{manualShock:human.history[d].shockSources.manual});if(!r.ok)break;p=r.session}
+  const hs=summarize(human),ps=summarize(p);
+  return {scenarioId:human.scenarioId,seed:human.seed,days,complete:days===DAYS,equalDays:hs.days===ps.days,
+    matched:{seed:human.seed,scenario:human.scenarioId,initialSnapshotEqual:JSON.stringify(human.history[0].world)===JSON.stringify(p.history[0].world),shockSchedule:resolveScenario(human.scenarioId).schedule,manualShocksReplayed:human.history.slice(1).map(h=>h.shockSources.manual),limits:LIMITS,horizon:DAYS},
+    human:hs,planner:ps,plannerSession:p};
+}
+
+/* ---------- Commentary (pure; never mutates state; separate deterministic hash, not scientific RNG) ---------- */
+const PERSONAS=[
+  {id:'paaji',name:'Cricket Paaji (parody)',pitch:0.9,rate:1.08,lang:'en-IN',
+    neg:['O guru, strategy boundary ke bahar, budget bhi!','Paaji bol rahe hain: yeh shot seedha slip mein gaya, {joined} log pavilion laut gaye!','Run rate gir raha hai, trust {trust} pe atka hai. Timeout lo, captain!'],
+    rec:['Wah ji wah, comeback ka scorecard dekho!','Kya cover drive hai! {returned} log wapas crease pe!','Partnership ban rahi hai, buyers {buy} tak pahunch gaye!'],
+    neu:['Steady innings ji: {buy} buyers, trust {trust}. Na chauka, na wicket.','Pitch flat hai, match abhi baaki hai.'],
+    win:['Trophy uthao! Mandate {score}, janta ne standing ovation diya!'],loss:['Match haar gaye ji. Gates missed: {failed}. Agli series mein dekhenge.']},
+  {id:'robocat',name:'Cartoon Robo-Cat (original)',pitch:1.8,rate:1.12,lang:'en-IN',
+    neg:['Future ka gadget bhi ye invoice nahi samajh paaya!','Beep! Boycott detector says {boycott}. My whiskers are overheating!','Error 404: customer happiness not found.'],
+    rec:['Friendship gadget finally worked!','Purr-fect! {returned} humans came back from the boycott!','Trust meter rising. Deploying celebratory dorayaki-free snack!'],
+    neu:['Scanning... {buy} buyers, trust {trust}. All systems meh.','Gadget pocket check: no disasters today.'],
+    win:['Mission success! Mandate {score}. Robo-Cat approves!'],loss:['System shutdown. Missed: {failed}. Rebooting dignity...']},
+  {id:'mummy',name:'Indian Mummy',pitch:1.1,rate:0.98,lang:'hi-IN',
+    neg:['Beta, discount dena tha, disappointment nahi.','Sharma ji ka beta bhi itna boycott nahi karwata. {boycott} log naraz hain!','Itna fee? Ghar pe chai bana lete log, aur bana bhi rahe hain.'],
+    rec:['Chalo, aaj toh sensible decision liya.','Dekha? Pyaar se samjhaya toh {returned} log wapas aa gaye.','Aaj khush hoon. Trust {trust}. Ab khaana kha lo.'],
+    neu:['Theek hai beta, {buy} log khareed rahe hain. Par aur mehnat karo.','Na zyada achha, na bura. Bilkul tumhare report card jaisa.'],
+    win:['Mera beta CEO ban gaya! Mandate {score}. Mithai baanto!'],loss:['Maine pehle hi kaha tha. {failed} miss ho gaya. Ab padhai karo.']},
+  {id:'hr',name:'HR Executive',pitch:1.0,rate:1.0,lang:'en-IN',
+    neg:['We have successfully restructured public happiness downward.','Per our synergy deck, {joined} stakeholders have opted out of being customers.','Let’s take this offline. Ideally very far offline.'],
+    rec:['Your feedback has actually been actioned.','Great news: {returned} citizens have rejoined the family. Please don’t call it a family.','Engagement scores trending positive. Pizza party approved (pizza not included).'],
+    neu:['Circling back: {buy} buyers, trust {trust}. Let’s align on alignment.','No incidents to report. Suspicious.'],
+    win:['Performance review: exceeds expectations. Mandate {score}.'],loss:['Let’s schedule a post-mortem. Missed: {failed}.']},
+  {id:'alien',name:'Alien Observer',pitch:0.7,rate:0.92,lang:'en-US',
+    neg:['Earthlings appear to pay to become angry.','Fascinating. {joined} humans now refuse samosas out of principle.','Rumour propagation exceeds our light-speed models.'],
+    rec:['Human cooperation detected. Rare specimen.','{returned} humans returned. Hypothesis: trust is a renewable resource.','Logging anomaly: a manager listened.'],
+    neu:['Observation log: {buy} buyers. Trust {trust}. Continuing surveillance (fictional).','Nothing to report to the mothership.'],
+    win:['Planet approved for further snacks. Mandate {score}.'],loss:['Recommendation: try again with fewer surcharges. Missed: {failed}.']},
+  {id:'genz',name:'Gen Z',pitch:1.15,rate:1.15,lang:'en-IN',
+    neg:['Bro cooked the budget. Negative aura.','{joined} people unsubscribed IRL. Not the vibe.','This pricing is giving villain origin story.'],
+    rec:['Redemption arc unlocked. Rare W.','{returned} people back? Lowkey iconic.','Trust at {trust}. We’re so back.'],
+    neu:['{buy} buyers, trust {trust}. Mid but stable.','No drama today. Kinda boring ngl.'],
+    win:['Main character energy. Mandate {score}. Slay.'],loss:['L + ratio. Missed: {failed}.']},
+  {id:'newsuncle',name:'News Uncle',pitch:0.85,rate:1.12,lang:'hi-IN',
+    neg:['Desh jaana chahta hai, bill kisne approve kiya?','Breaking: {joined} naye boycott! Aaj ki sabse badi khabar!','Sawaal toh banta hai: trust {trust} kyun hai?'],
+    rec:['Breaking: management has discovered listening.','Exclusive: {returned} naagrik wapas! Studio mein khushi ki lehar!','Bade dino baad achhi khabar: buyers {buy}.'],
+    neu:['Aaj ka mudda: {buy} buyers, trust {trust}. Bahas jaari rahegi.','Koi breaking news nahi. Yahi breaking news hai.'],
+    win:['Sabse tez khabar: mandate {score}! Janta ka faisla aa gaya!'],loss:['Janta ne jawab de diya. Missed: {failed}.']},
+  {id:'baba',name:'Refund Baba',pitch:0.8,rate:0.9,lang:'hi-IN',
+    neg:['Moh maya chhodo, refund process karo.','{joined} bhakt ruth gaye. Fee ka lobh dukh ka kaaran hai.','Rumour ek maya hai, par asar asli hai.'],
+    rec:['Shanti wapas aa rahi hai.','{returned} aatmaayein laut aayi. Pardarshita hi moksha hai.','Trust {trust}. Sab theek hoga, vatsa.'],
+    neu:['{buy} grahak, trust {trust}. Madhyam marg chal raha hai.','Dhyaan lagao. Kal phir parinaam aayega.'],
+    win:['Kalyan ho! Mandate {score}. Moksha prapt.'],loss:['Karma ka hisaab: {failed} miss. Agle janam mein, yaani Reset mein.']}
+];
+const PERSONA_BY_ID={};for(const p of PERSONAS)PERSONA_BY_ID[p.id]=p;
+const PRIORITY=['game_result','negative_contribution','boycott_join','rumour_high','boycott_return','trust_recovery','trust_drop','shock','participation_change'];
+const MOOD={negative_contribution:'neg',boycott_join:'neg',rumour_high:'neg',trust_drop:'neg',shock:'neg',boycott_return:'rec',trust_recovery:'rec'};
+function pickPersona(id,world){if(PERSONA_BY_ID[id])return PERSONA_BY_ID[id];return PERSONAS[hashStr('roulette:'+world.seed+':'+world.day)%PERSONAS.length]}
+function fill(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>v[k]!==undefined?String(v[k]):m)}
+function fmtInr(n){return (n<0?'−₹':'₹')+Math.abs(n).toLocaleString('en-IN')}
+function report(world,prev,scenarioRef,personaId){
+  const s=resolveScenario(scenarioRef!==undefined?scenarioRef:world.scenario),st=stats(world,s),ps=prev?stats(prev,s):st;
+  const persona=pickPersona(personaId,world);
+  const evs=world.events||[];
+  let primary=null;for(const t of PRIORITY){primary=evs.find(e=>e.type===t);if(primary)break}
+  let type=primary?primary.type:(world.day===0?'setup':'neutral');
+  if(type==='participation_change')type=primary.details.delta>0?'participation_up':'participation_down';
+  const ch=world.changes||{joined:[],returned:[],redeemed:[]};
+  const failed=Object.keys(st.gates).filter(k=>!st.gates[k]).join(', ')||'none';
+  const vars={buy:st.buy,boycott:st.boycott,trust:Math.round(st.trust*100)+'%',joined:ch.joined.length,returned:ch.returned.length,score:st.score,failed};
+  let mood=MOOD[type]||'neu';if(type==='participation_up')mood='rec';if(type==='participation_down')mood='neg';
+  if(type==='game_result')mood=st.win?'win':'loss';
+  const lines=persona[mood];
+  const caption=world.day===0?'Mic check. Society is waiting for your first decision.':fill(lines[hashStr(world.seed+':'+world.day+':'+type+':'+persona.id)%lines.length],vars);
+  const delta=st.buy-ps.buy;
+  const H={
+    setup:'Day 0: '+s.name+' opens. '+st.buy+' of 144 citizens buy by habit.',
+    neutral:'Quiet day: buyers steady at '+st.buy+'.',
+    game_result:st.win?'Mandate secured: score '+st.score+', contribution '+fmtInr(st.total)+'.':'Mandate lost: '+failed+' gate(s) missed.',
+    negative_contribution:'Loss-making day: contribution '+fmtInr(st.contribution)+'.',
+    boycott_join:ch.joined.length+' citizen(s) join the boycott; total boycotting '+st.boycott+'.',
+    rumour_high:'Group chats heating up: average rumour exposure '+Math.round(st.rumour*100)+'%.',
+    boycott_return:ch.returned.length+' citizen(s) leave the boycott ('+ch.redeemed.length+' straight back to buying).',
+    trust_recovery:'Trust recovers to '+Math.round(st.trust*100)+'%.',
+    trust_drop:'Trust slips to '+Math.round(st.trust*100)+'%.',
+    shock:'Shock hits the society (magnitude '+(world.last?world.last.action.shock:0)+').',
+    participation_up:'Buyers up by '+delta+' to '+st.buy+'.',
+    participation_down:'Buyers down by '+(-delta)+' to '+st.buy+'.'
+  };
+  const facts='Day '+world.day+' · Buyers '+st.buy+'/144 ('+(delta>=0?'+':'')+delta+') · Trust '+Math.round(st.trust*100)+'% · Boycott '+st.boycott+' · Day contribution '+(world.day===0?'—':fmtInr(st.contribution))+' · Mandate '+st.score;
+  const chat=st.rumour>0.25&&world.day>0?{group:'Society Updates 🔔 (fictional chat)',exposurePct:Math.round(st.rumour*100),messages:['Forwarded as received: "'+s.name+' is looting us!!"','Is this true?? My cousin’s neighbour said so','Unverified. Average exposure in the model: '+Math.round(st.rumour*100)+'%']}:null;
+  const meme=world.day>0&&st.contribution<0?{title:'Discount ka Devta',fact:'Actual day contribution '+fmtInr(st.contribution)}:null;
+  return {eventType:type,persona:persona.id,personaName:persona.name,headline:H[type]||H.neutral,caption,text:caption,facts,chat,meme};
+}
+
+/* ---------- Export (pure builders) ---------- */
+const CSV_COLS=['branch','day','actor','fee_inr','credit_inr','explain_pct','option','shock','buy','wait','boycott','trust_0_1','rumour_0_1','contribution_inr','cumulative_contribution_inr','score'];
+function sessionRows(session,label){return session.history.slice(1).map(e=>({branch:label||session.branch,day:e.day,actor:e.actor,fee_inr:e.action.fee,credit_inr:e.action.credit,explain_pct:e.action.explain,option:e.action.option?1:0,shock:e.shock,buy:e.stats.buy,wait:e.stats.wait,boycott:e.stats.boycott,trust_0_1:r4(e.stats.trust),rumour_0_1:r4(e.stats.rumour),contribution_inr:e.stats.contribution,cumulative_contribution_inr:e.stats.total,score:e.stats.score}))}
+function csvCell(v){if(typeof v==='number')return String(v);let t=v===null||v===undefined?'':String(v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;if(/[",\n\r]/.test(t))t='"'+t.replace(/"/g,'""')+'"';return t}
+function toCsv(rows){return [CSV_COLS.join(',')].concat(rows.map(r=>CSV_COLS.map(c=>csvCell(r[c])).join(','))).join('\n')}
+function branchExport(session,label){return {branch:label||session.branch,rounds:session.history.slice(1).map(e=>({day:e.day,actor:e.actor,action:e.action,shock:e.shock,shockSources:e.shockSources,
+  metrics:{buy:e.stats.buy,wait:e.stats.wait,boycott:e.stats.boycott,trust:r4(e.stats.trust),rumour:r4(e.stats.rumour),contribution:e.stats.contribution,total:e.stats.total,score:e.stats.score},
+  contributionBreakdown:{grossInr:e.world.last.grossInr,creditInr:e.world.last.creditInr,discountInr:e.world.last.discountInr,variableCostInr:e.world.last.variableCostInr,optionCostInr:e.world.last.optionCostInr},
+  events:e.events,awards:e.awards,plannerTrace:e.trace}))}}
+function buildExport(session,comparison){
+  const s=resolveScenario(session.scenarioId);
+  return {schemaVersion:1,appVersion:APP_VERSION,synthetic:true,notice:'Synthetic, uncalibrated model experiment. Not real customer data or a forecast.',modelVersion:MODEL_VERSION,seed:session.seed,
+    scenario:{id:s.id,name:s.name,baseInr:s.base,variableCostInr:s.cost,scale:s.scale,defaultFeeInr:s.defaultFee,option:s.option},
+    actionLimits:LIMITS,horizonDays:DAYS,formulas:FORMULAS,shockSchedule:s.schedule,
+    branches:[branchExport(session,'human')].concat(comparison?[branchExport(comparison.plannerSession,'planner')]:[]),
+    comparison:comparison?{days:comparison.days,complete:comparison.complete,matched:comparison.matched,human:comparison.human,planner:comparison.planner}:null,
+    limitations:LIMITATIONS};
+}
+
+const API={createWorld,stepWorld,stats,branches,report,SCENARIOS,normalize,validateAction,enumerateActions,observe,plan,evaluateCandidate,compareEvaluations,actionKey,executeAgentTurn,
+  createSession,commitTurn,undo,resetSession,currentEntry,runMatchedComparison,summarize,scheduledShock,awardSet,AWARDS,PERSONAS,TRIBES,PROFILES,LIMITS,DAYS,N,SEED,MODEL_VERSION,FORMULAS,LIMITATIONS,
+  sessionRows,toCsv,csvCell,CSV_COLS,buildExport,deepFreeze,individualDiscount,eligibleCount,LOW_BUDGET_ABSORB,APP_VERSION};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;
+</script>
+
+<script>
+/* ===================== UI (presentation only; never mutates engine state) ===================== */
+(function(){
+'use strict';
+if(typeof document==='undefined')return;
+const $=id=>document.getElementById(id);
+function el(tag,props){const e=document.createElement(tag);if(props)for(const k in props){if(k==='class')e.className=props[k];else if(k==='text')e.textContent=props[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
+  for(let i=2;i<arguments.length;i++){const c=arguments[i];if(c===null||c===undefined||c===false)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)))}return e}
+const pct=x=>Math.round(x*100)+'%';
+const COL={buy:'#3ddc97',wait:'#8a96a8',boycott:'#ff6b6b',saffron:'#ff9e43',line:'rgba(160,180,200,0.07)'};
+const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let S=createSession('chai');
+const ui={persona:'paaji',muted:false,autoSpeak:false,research:false,selected:null,pendingChaos:0,timer:null,timerMode:null,comparison:null,presets:null,anim:null,resetArmed:null};
+const scen=()=>SCENARIOS[S.scenarioId];
+const tail=()=>currentEntry(S);
+const prevEntry=()=>S.history.length>1?S.history[S.history.length-2]:null;
+
+function setStatus(msg){$('status').textContent=msg||''}
+function readPolicy(){return {fee:Number($('fee').value),explain:Number($('explain').value),credit:Number($('credit').value),option:$('option').checked}}
+function setPolicy(p){$('fee').value=p.fee;$('explain').value=p.explain;$('credit').value=p.credit;$('option').checked=!!p.option;updatePolicyOutputs()}
+function defaultPolicy(){return {fee:scen().defaultFee,explain:50,credit:0,option:false}}
+
+/* ---- timer: exactly one ---- */
+function stopTimer(){if(ui.timer){clearTimeout(ui.timer)}ui.timer=null;ui.timerMode=null;updateButtons()}
+function startAuto(mode){stopTimer();ui.timerMode=mode;updateButtons();const tick=()=>{ui.timer=null;if(ui.timerMode!==mode)return;const ok=mode==='planner'?plannerTurn():humanTurn();
+  if(!ok||tail().world.day>=DAYS){stopTimer();return}ui.timer=setTimeout(tick,reduceMotion?250:750);updateButtons()};tick()}
+
+/* ---- speech (presentation only) ---- */
+function hasSpeech(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
+function stopSpeech(){try{if(hasSpeech())speechSynthesis.cancel()}catch(e){}}
+function populateVoices(){const sel=$('voice'),cur=sel.value;sel.textContent='';sel.append(el('option',{value:''},'Auto (prefer local en-IN / hi-IN)'));
+  if(!hasSpeech()){sel.append(el('option',{value:'none'},'Speech not available'));return}
+  const vs=speechSynthesis.getVoices().slice().sort((a,b)=>(b.localService-a.localService)||a.lang.localeCompare(b.lang));
+  for(const v of vs)sel.append(el('option',{value:v.voiceURI},v.name+' ('+v.lang+')'+(v.localService?' · local':' · may need network')));
+  sel.value=cur;if(sel.value!==cur)sel.value=''}
+function pickVoice(lang){if(!hasSpeech())return null;const vs=speechSynthesis.getVoices();const chosen=$('voice').value;if(chosen){const v=vs.find(x=>x.voiceURI===chosen);if(v)return v}
+  const pref=vs.filter(v=>v.localService);return pref.find(v=>v.lang===lang)||pref.find(v=>v.lang&&v.lang.startsWith(lang.slice(0,2)))||pref.find(v=>/en-IN|hi-IN/.test(v.lang))||pref[0]||vs[0]||null}
+function speak(text,personaId){
+  if(ui.muted||ui.research){setStatus(ui.muted?'Muted — captions only.':'Research mode — commentary off.');return}
+  if(!hasSpeech()){setStatus('Speech not available on this device — captions shown.');return}
+  try{speechSynthesis.cancel();const p=PERSONA_BY_ID[personaId]||PERSONAS[0];const u=new SpeechSynthesisUtterance(text);
+    u.pitch=Math.min(2,Math.max(0,p.pitch));u.rate=Math.min(1.5,Math.max(0.6,p.rate));const v=pickVoice(p.lang);if(v){u.voice=v;u.lang=v.lang}else u.lang=p.lang;
+    u.onerror=()=>setStatus('Speech failed on this device — captions shown.');speechSynthesis.speak(u)}catch(e){setStatus('Speech failed — captions shown.')}}
+
+/* ---- actions ---- */
+function afterCommit(prevWorld,label){
+  ui.comparison=null;ui.presets=null;
+  const prevStates=prevWorld.agents.map(a=>a.state);
+  ui.anim=reduceMotion?null:{from:prevStates,start:performance.now()};
+  render();if(ui.anim)animate();
+  const r=report(tail().world,prevWorld,scen(),ui.persona);
+  $('sr').textContent=label+' Day '+tail().day+' committed. '+r.facts;
+  if(ui.autoSpeak&&!ui.research)speak(r.headline+'. '+r.caption,r.persona);
+  if(tail().world.day>=DAYS){stopTimer();showEnd()}
+}
+function humanTurn(){const prev=tail().world;const r=commitTurn(S,readPolicy(),{actor:'human',manualShock:ui.pendingChaos});
+  if(!r.ok){setStatus('Not applied: '+r.error);return false}S=r.session;ui.pendingChaos=0;setStatus('');afterCommit(prev,'Your');return true}
+function plannerTurn(){const prev=tail().world;const r=executeAgentTurn(S,{manualShock:ui.pendingChaos});
+  if(!r.ok){setStatus('Planner stopped: '+r.error);return false}S=r.session;ui.pendingChaos=0;setPolicy(tail().action);setStatus('');afterCommit(prev,'Planner');return true}
+function doUndo(){stopTimer();stopSpeech();closeEnd();if(S.history.length<=1)return;S=undo(S);ui.comparison=null;ui.presets=null;ui.anim=null;
+  const last=tail();if(last.action)setPolicy(last.action);setStatus('Rewound to day '+last.day+' — exact snapshot restored.');render()}
+function doReset(){stopTimer();stopSpeech();closeEnd();S=resetSession(S);ui.pendingChaos=0;ui.comparison=null;ui.presets=null;ui.anim=null;setPolicy(defaultPolicy());setStatus('Run reset to day 0.');render()}
+function switchScenario(id){stopTimer();stopSpeech();closeEnd();S=createSession(id);ui.pendingChaos=0;ui.comparison=null;ui.presets=null;ui.selected=null;ui.anim=null;setPolicy(defaultPolicy());buildCitizenOptions();setStatus('Switched to '+scen().name+'.');render()}
+
+/* ---- rendering ---- */
+function updatePolicyOutputs(){const p=readPolicy();$('feeOut').textContent='₹'+p.fee;$('explainOut').textContent=p.explain+'%';$('creditOut').textContent='₹'+p.credit;renderPreview()}
+function renderPreview(){
+  const s=scen(),p=readPolicy(),w=tail().world,box=$('preview');box.textContent='';
+  const margin=s.base+p.fee-p.credit-s.cost-(p.option&&s.option.key==='bundle'?6:0);
+  box.append(el('div',{class:'lbl'},'Preview — not committed'));
+  box.append(el('div',null,'Price per '+s.unit+': ₹'+s.base+' + fee ₹'+p.fee+' − credit ₹'+p.credit+'. Margin per buyer: ₹'+s.base+' + ₹'+p.fee+' − ₹'+p.credit+' − cost ₹'+s.cost+(p.option&&s.option.key==='bundle'?' − bundle ₹6':'')+' = ₹'+margin+(p.option&&s.option.key!=='bundle'?' (eligible buyers: −₹'+(s.option.key==='offPeak'?5:8)+' each)':'')));
+  if(s.option&&s.option.key!=='bundle')box.append(el('div',null,'Eligible citizens for '+s.option.label+': '+eligibleCount(w,s)+' of 144.'));
+  if(w.day>=DAYS){box.append(el('div',null,'Game over — no further days.'));return}
+  const v=validateAction(p,s);if(!v.ok){box.append(el('div',{class:'down'},'Invalid: '+v.error));return}
+  const day=w.day+1,shock=Math.min(1,scheduledShock(s,day)+ui.pendingChaos);
+  const nw=stepWorld(w,Object.assign({},v.action,{shock}),s,{branch:'preview'}),ns=stats(nw,s);
+  box.append(el('div',null,'Model preview for day '+day+(shock?' (shock '+shock+')':'')+': buyers '+ns.buy+', boycott '+ns.boycott+', trust '+pct(ns.trust)+', contribution '+fmtInr(nw.last.contribution)+', mandate '+ns.score+'.'));
+}
+function renderScenarioCard(){
+  const s=scen(),c=$('scenCard');c.textContent='';
+  c.append(el('div',null,el('b',null,s.name)),el('div',{class:'note'},s.role),
+    el('div',null,'Base price ₹'+s.base+' · variable cost ₹'+s.cost+' · default fee ₹'+s.defaultFee+' · price sensitivity scale '+s.scale),
+    el('div',null,'Distinct rule: ',el('b',null,s.option.label),' — '+s.option.describe),
+    el('div',null,'Visible scheduled shocks: '+s.schedule.map(x=>'day '+x.day+' — '+x.label+' ('+x.shock+')').join('; ')),
+    el('div',null,'Win at day 10: mandate ≥ 60, cumulative contribution ≥ ₹0, boycotters ≤ 36.'));
+  $('optionLabel').textContent='';$('optionLabel').append(el('b',null,s.option.label),el('br'),el('span',{class:'note'},s.option.describe));
+}
+function setKpi(id,val,delta,goodUp){$(id).textContent=val;const d=$(id+'D');d.textContent=delta.text;d.className='d '+(delta.v===0?'':((delta.v>0)===goodUp?'up':'down'))}
+function renderKpis(){
+  const e=tail(),st=e.stats,p=prevEntry(),ps=p?p.stats:null;
+  const dl=(a,b,f)=>ps?{v:a-b,text:(a-b>=0?'+':'')+f(a-b)+' vs day '+p.day}:{v:0,text:'day 0 setup'};
+  setKpi('kBuy',st.buy+'/144',dl(st.buy,ps&&ps.buy,x=>x),true);
+  setKpi('kTrust',pct(st.trust),dl(Math.round(st.trust*100),ps&&Math.round(ps.trust*100),x=>x+' pts'),true);
+  setKpi('kBoy',String(st.boycott),dl(st.boycott,ps&&ps.boycott,x=>x),false);
+  $('kContrib').textContent=e.day===0?'—':fmtInr(st.total);$('kContribD').textContent=e.day===0?'no achieved contribution yet':'day: '+fmtInr(st.contribution)+' (cumulative shown)';$('kContribD').className='d '+(st.contribution<0?'down':'');
+  setKpi('kScore',st.score+'/100',dl(st.score,ps&&ps.score,x=>x),true);
+  $('dayBadge').textContent='Day '+e.day+' / '+DAYS+(e.day>=DAYS?' · final':'');
+}
+function updateButtons(){
+  const over=tail().world.day>=DAYS,run=!!ui.timerMode;
+  $('stepBtn').disabled=over||run;$('planStepBtn').disabled=over||run;
+  $('autoBtn').disabled=over||run;$('planAutoBtn').disabled=over||run;
+  $('pauseBtn').disabled=!run;$('undoBtn').disabled=S.history.length<=1;
+  $('chaosBtn').disabled=over;
+  $('chaosNote').textContent=ui.pendingChaos?'☄ Apocalypse card armed: manual shock '+ui.pendingChaos+' will hit the next committed day (logged; replayed in matched comparison).':'';
+}
+function renderNews(){
+  const e=tail(),p=prevEntry(),r=report(e.world,p?p.world:null,scen(),ui.persona);
+  $('headline').textContent=r.headline;$('personaTag').textContent=r.personaName+' says:';$('caption').textContent=r.caption;$('facts').textContent=r.facts;
+  const chat=$('chat');chat.textContent='';if(r.chat){const c=el('div',{class:'chatcard'},el('b',null,r.chat.group));for(const m of r.chat.messages)c.append(el('div',{class:'msg'},m));chat.append(c)}
+  const meme=$('meme');meme.textContent='';if(r.meme)meme.append(el('div',{class:'meme'},el('div',{class:'t'},'🙏 '+r.meme.title+' 🙏'),el('div',null,r.meme.fact)));
+  const feed=$('feed');feed.textContent='';
+  for(let i=S.history.length-1;i>=1&&i>=S.history.length-25;i--){const h=S.history[i],rr=report(h.world,S.history[i-1].world,scen(),ui.persona);
+    feed.append(el('li',null,el('span',{class:'fd'},'D'+h.day+' '),(h.actor==='planner'?'🤖 ':'🧑 ')+rr.headline,el('span',{class:'comedy'},' — “'+rr.caption+'”')))}
+  if(S.history.length===1)feed.append(el('li',{class:'note'},'No committed days yet.'));
+  const aw=$('awards');aw.textContent='';const got=[];for(const h of S.history)for(const id of h.awards)got.push({id,day:h.day});
+  for(const g of got){const a=AWARDS.find(x=>x.id===g.id);aw.append(el('li',null,'🏅 ',el('b',null,a.name),' — '+a.desc+' (day '+g.day+')'))}
+  if(!got.length)aw.append(el('li',{class:'note'},'None yet on this branch.'));
+}
+function renderTrace(){
+  const box=$('trace');box.textContent='';let t=null,day=0;for(let i=S.history.length-1;i>=1;i--)if(S.history[i].trace){t=S.history[i].trace;day=S.history[i].day;break}
+  if(!t){box.append(el('p',{class:'note'},'No planner turns on this branch yet.'));return}
+  const actual=S.history[day].stats;
+  box.append(el('div',null,el('b',null,'Last planner turn: day '+day)),
+    el('div',null,'Observed (day '+t.observation.day+'): buyers '+t.observation.metrics.buy+', boycott '+t.observation.metrics.boycott+', trust '+pct(t.observation.metrics.trust)+', mandate '+t.observation.metrics.score),
+    el('div',null,'Evaluated '+t.candidateCount+' valid candidates, horizon '+t.horizon+' day(s).'));
+  const tb=el('table',null,el('tr',null,el('th',null,'Candidate'),el('th',{class:'n'},'Proj. mandate'),el('th',{class:'n'},'Proj. total')));
+  for(const c of t.top3)tb.append(el('tr',null,el('td',null,(c.key===t.chosen.key?'✔ ':'')+'₹'+c.action.fee+' / '+c.action.explain+'% / ₹'+c.action.credit+(c.action.option?' / opt':'')),el('td',{class:'n'},String(c.projectedScore)),el('td',{class:'n'},fmtInr(c.projectedTotal))));
+  box.append(tb,el('div',{class:'note'},t.rationale),
+    el('div',null,el('b',null,'Actual result (day '+day+'): '),'buyers '+actual.buy+', boycott '+actual.boycott+', mandate '+actual.score+', day contribution '+fmtInr(actual.contribution)+'. Day-1 projection was mandate '+t.chosen.projectedDay1.score+(S.history[day].shockSources.manual?' (manual chaos was not foreseen)':'')+'.'));
+}
+function renderHistory(){
+  const ol=$('historyList');ol.textContent='';
+  for(const h of S.history){if(h.day===0){ol.append(el('li',null,'Day 0 — setup: buyers '+h.stats.buy+', mandate '+h.stats.score));continue}
+    const a=h.action;ol.append(el('li',null,'Day '+h.day+' — '+(h.actor==='planner'?'🤖 planner':'🧑 you')+': fee ₹'+a.fee+', explain '+a.explain+'%, credit ₹'+a.credit+(a.option?', option on':'')+(h.shock?', shock '+h.shock+(h.shockSources.manual?' (manual)':' (scheduled)'):'')+' → buyers '+h.stats.buy+', boycott '+h.stats.boycott+', day '+fmtInr(h.stats.contribution)+', mandate '+h.stats.score))}
+}
+function renderCompare(){
+  const out=$('compareOut');out.textContent='';
+  if(ui.comparison){const c=ui.comparison;
+    out.append(el('div',null,el('b',null,'Matched replay: '),'same seed '+c.seed+', scenario, day-0 snapshot ('+(c.matched.initialSnapshotEqual?'verified equal':'MISMATCH')+'), scheduled shocks, manual shocks replayed, action limits, '+c.days+' day(s) each. '+(c.complete?'Complete 10-day runs.':'Incomplete: compared at equal day '+c.days+' of 10.')));
+    if(c.human.actors.includes('planner'))out.append(el('div',{class:'note'},'Note: your branch includes planner turns (mixed branch).'));
+    const row=(k,f)=>el('tr',null,el('td',null,k),el('td',{class:'n'},f(c.human)),el('td',{class:'n'},f(c.planner)));
+    out.append(el('table',null,el('tr',null,el('th',null,'Metric'),el('th',{class:'n'},'You'),el('th',{class:'n'},'Planner')),
+      row('Buyers',x=>x.buy),row('Boycott',x=>x.boycott),row('Trust',x=>pct(x.trust)),row('Cumulative contribution',x=>fmtInr(x.total)),row('Mandate',x=>x.score),row('Result',x=>c.complete?(x.win?'WIN':'loss'):'in progress')));
+    const log=el('table',null,el('tr',null,el('th',null,'Day'),el('th',null,'Your action'),el('th',null,'Planner action')));
+    const fa=a=>'₹'+a.fee+'/'+a.explain+'%/₹'+a.credit+(a.option?'/opt':'');
+    for(let i=0;i<c.days;i++)log.append(el('tr',null,el('td',null,String(i+1)),el('td',null,fa(c.human.actions[i].action)+' → '+c.human.actions[i].score),el('td',null,c.planner.actions[i]?fa(c.planner.actions[i].action)+' → '+c.planner.actions[i].score:'—')));
+    out.append(el('h3',null,'Per-day actions → mandate'),log);
+  }
+  if(ui.presets){out.append(el('h3',null,'Fixed-policy presets'),el('div',{class:'note'},'Separate mode: constant policy for 10 days from a fresh day-0 world, no shocks. Not a replay of your history.'));
+    const tb=el('table',null,el('tr',null,el('th',null,'Policy'),el('th',{class:'n'},'Total'),el('th',{class:'n'},'Mandate'),el('th',{class:'n'},'Boycott'),el('th',null,'Result')));
+    for(const b of ui.presets)tb.append(el('tr',null,el('td',null,b.label),el('td',{class:'n'},fmtInr(b.total)),el('td',{class:'n'},String(b.score)),el('td',{class:'n'},String(b.boycott)),el('td',null,b.win?'WIN':'loss')));out.append(tb)}
+  if(!ui.comparison&&!ui.presets)out.append(el('p',{class:'note'},'Run a comparison. Results go stale and are cleared when the run changes.'));
+}
+function renderResearch(){
+  const b=$('researchBody');b.textContent='';const s=scen();
+  b.append(el('p',null,el('b',null,'App: '),'v'+APP_VERSION+' · ',el('b',null,'Model: '),MODEL_VERSION+' · seed '+S.seed+' · scenario '+s.id+' · branch '+S.branch+' · synthetic = true'));
+  b.append(el('h3',null,'Formulas'),el('pre',null,FORMULAS.join('\n')));
+  b.append(el('h3',null,'Behavioural tribes (18 citizens each, synthetic multipliers)'),el('pre',null,TRIBES.map(t=>t.name+': price ×'+t.price+', fairness ×'+t.fair+', peer ×'+t.peer).join('\n')));
+  b.append(el('h3',null,'Budget profiles (24 citizens each; sensitivity = tribe price ÷ absorb)'),el('pre',null,PROFILES.map(p=>p.name+': absorb '+p.absorb+(p.absorb<=LOW_BUDGET_ABSORB?'  (eligible for campus meal support)':'')).join('\n')));
+  const e=tail();if(e.day>0){const l=e.world.last;b.append(el('h3',null,'Day '+e.day+' contribution reconciliation'),el('pre',null,'gross '+fmtInr(l.grossInr)+' − credit '+fmtInr(l.creditInr)+' − option discounts '+fmtInr(l.discountInr)+' − variable cost '+fmtInr(l.variableCostInr)+' − bundle cost '+fmtInr(l.optionCostInr)+' = '+fmtInr(l.contribution)+'  ('+l.buyers+' actual buyers)'))}
+  b.append(el('h3',null,'Limitations'),el('ul',null,...LIMITATIONS.map(x=>el('li',null,x))));
+}
+function buildCitizenOptions(){const sel=$('citizen');sel.textContent='';sel.append(el('option',{value:''},'— select a citizen (or click a node) —'));
+  for(const a of tail().world.agents)sel.append(el('option',{value:String(a.id)},'#'+a.id+' · '+TRIBES[a.t].name+' · '+PROFILES[a.profile].name));sel.value=ui.selected===null?'':String(ui.selected)}
+function renderInspector(){
+  const box=$('inspector');box.textContent='';if(ui.selected===null){box.append(el('p',{class:'note'},'Select a citizen to see their model drivers and links.'));return}
+  const a=tail().world.agents[ui.selected],t=TRIBES[a.t],p=PROFILES[a.profile];
+  box.append(el('div',null,el('b',null,'Citizen #'+a.id),' · '+t.name+' · '+p.name+' · state: ',el('b',{style:'color:'+COL[a.state]},a.state.toUpperCase())),
+    el('div',{class:'note'},'Trust '+pct(a.trust)+' · rumour exposure '+pct(a.rumour)+' · boycotting links '+pct(a.peer)+' · sensitivity '+a.sensitivity+(a.flexible?' · flexible schedule':'')+(tail().day?' · effective fee ₹'+a.effFeeInr:'')));
+  if(tail().day===0){box.append(el('p',{class:'note'},'Day 0: initial state assigned (87% buy probability). Drivers appear after the first committed day.'))}
+  else{box.append(el('div',null,'Model score '+a.score.toFixed(3)+' (buy > 0.28, boycott < −0.12) = 0.60 base + signed drivers:'));
+    const ds=Object.entries(a.drivers).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]));const mx=Math.max(0.3,...ds.map(d=>Math.abs(d[1])));
+    for(const [k,v] of ds){const w=Math.abs(v)/mx*50;box.append(el('div',{class:'drv'},el('span',null,k),el('div',{class:'bar'},el('span',{style:'left:'+(v>=0?50:50-w)+'%;width:'+w+'%;background:'+(v>=0?COL.buy:COL.boycott)})),el('span',{class:'num'},(v>=0?'+':'')+v.toFixed(3))))}}
+  box.append(el('div',{class:'note'},'Links (modelled influence, not proven causality): '+a.links.map(j=>'#'+j+' '+tail().world.agents[j].state).join(', ')));
+}
+
+/* ---- canvas graph ---- */
+let geom={w:0,h:0,pad:18};
+function sizeCanvas(cv,hRatio,maxH){if(!cv.getContext)throw new Error('Canvas not supported');const dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=Math.min(maxH,Math.round(w*hRatio));if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px'}const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h}}
+function nodePos(a){return [geom.pad+a.x*(geom.w-2*geom.pad),geom.pad+a.y*(geom.h-2*geom.pad)]}
+function mix(c1,c2,t){const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const a=p(c1),b=p(c2);return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'}
+function drawGraph(){
+  const cv=$('graph'),{ctx,w,h}=sizeCanvas(cv,0.72,560);geom.w=w;geom.h=h;ctx.clearRect(0,0,w,h);
+  const ags=tail().world.agents,t=ui.anim?Math.min(1,(performance.now()-ui.anim.start)/450):1;
+  ctx.lineWidth=1;ctx.strokeStyle=COL.line;ctx.beginPath();for(const a of ags){const [x,y]=nodePos(a);for(const j of a.links){const [x2,y2]=nodePos(ags[j]);ctx.moveTo(x,y);ctx.lineTo(x2,y2)}}ctx.stroke();
+  if(ui.selected!==null){const a=ags[ui.selected],[x,y]=nodePos(a);ctx.strokeStyle='rgba(255,158,67,0.8)';ctx.lineWidth=1.5;ctx.beginPath();for(const j of a.links){const [x2,y2]=nodePos(ags[j]);ctx.moveTo(x,y);ctx.lineTo(x2,y2)}ctx.stroke()}
+  ctx.font='11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#9aa8b8';
+  for(const tr of TRIBES){const ang=tr.id/8*2*Math.PI-Math.PI/2;const x=geom.pad+(0.5+0.47*Math.cos(ang))*(w-2*geom.pad),y=geom.pad+(0.5+0.47*Math.sin(ang))*(h-2*geom.pad);ctx.fillText(tr.name,Math.min(w-50,Math.max(50,x)),Math.min(h-4,Math.max(12,y)))}
+  const r=Math.max(3.5,Math.min(6.5,w/120));
+  for(const a of ags){const [x,y]=nodePos(a);let col=COL[a.state];const from=ui.anim&&ui.anim.from[a.id];if(from&&from!==a.state&&t<1)col=mix(COL[from],COL[a.state],t);
+    if(a.rumour>0.02){ctx.strokeStyle='rgba(255,158,67,'+Math.min(1,0.25+a.rumour).toFixed(2)+')';ctx.lineWidth=1+3*a.rumour;ctx.beginPath();ctx.arc(x,y,r+3,0,Math.PI*2);ctx.stroke()}
+    ctx.fillStyle=col;ctx.beginPath();
+    if(a.state==='buy')ctx.arc(x,y,r,0,Math.PI*2);else if(a.state==='wait'){ctx.moveTo(x,y-r-1);ctx.lineTo(x+r+1,y);ctx.lineTo(x,y+r+1);ctx.lineTo(x-r-1,y);ctx.closePath()}else ctx.rect(x-r,y-r,2*r,2*r);
+    ctx.fill();
+    if(from&&from!==a.state&&t<1){ctx.strokeStyle='rgba(255,255,255,'+(1-t).toFixed(2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+4+8*t,0,Math.PI*2);ctx.stroke()}
+    if(a.id===ui.selected){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);ctx.stroke()}}
+}
+function animate(){if(!ui.anim)return;drawGraph();if(performance.now()-ui.anim.start<450)requestAnimationFrame(animate);else{ui.anim=null;drawGraph()}}
+function drawTimeline(){
+  const cv=$('timeline'),{ctx,w,h}=sizeCanvas(cv,0.25,150);ctx.clearRect(0,0,w,h);const L=30,R=10,T=10,B=20;
+  ctx.strokeStyle='#2c3a4b';ctx.fillStyle='#9aa8b8';ctx.font='10px system-ui,sans-serif';ctx.lineWidth=1;
+  for(const v of [0,50,100]){const y=T+(h-T-B)*(1-v/100);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(String(v),L-4,y+3)}
+  ctx.textAlign='center';for(let d=0;d<=DAYS;d++)ctx.fillText(String(d),L+(w-L-R)*d/DAYS,h-6);
+  const series=[{c:COL.buy,f:s=>s.buy/144*100},{c:COL.boycott,f:s=>s.boycott/144*100},{c:COL.saffron,f:s=>s.score}];
+  for(const se of series){ctx.strokeStyle=se.c;ctx.lineWidth=2;ctx.beginPath();S.history.forEach((e,i)=>{const x=L+(w-L-R)*e.day/DAYS,y=T+(h-T-B)*(1-se.f(e.stats)/100);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+    S.history.forEach(e=>{const x=L+(w-L-R)*e.day/DAYS,y=T+(h-T-B)*(1-se.f(e.stats)/100);ctx.fillStyle=se.c;ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill()})}
+  ctx.textAlign='left';ctx.fillStyle=COL.buy;ctx.fillText('buyers %',L+4,T+10);ctx.fillStyle=COL.boycott;ctx.fillText('boycott %',L+60,T+10);ctx.fillStyle=COL.saffron;ctx.fillText('mandate',L+124,T+10);
+}
+
+function render(){renderKpis();renderScenarioCard();updateButtons();renderPreview();drawGraph();renderInspector();renderNews();renderTrace();renderHistory();renderCompare();renderResearch();drawTimeline();
+  const sel=$('citizen');for(let i=1;i<sel.options.length;i++){const a=tail().world.agents[i-1];sel.options[i].textContent='#'+a.id+' · '+TRIBES[a.t].name+' · '+PROFILES[a.profile].name+' · '+a.state}}
+
+/* ---- end screen ---- */
+function dlgOpen(d){return d.hasAttribute('open')}
+function closeEnd(){const d=$('endDlg');if(!dlgOpen(d))return;if(typeof d.close==='function'&&!d.classList.contains('dlg-fallback'))d.close();else{d.removeAttribute('open');d.classList.remove('dlg-fallback')}}
+function showEnd(){
+  const e=tail(),st=e.stats,s=scen(),body=$('endBody');body.textContent='';
+  const r=report(e.world,prevEntry().world,s,ui.persona);
+  const means={};for(const a of e.world.agents)for(const k in a.drivers)means[k]=(means[k]||0)+a.drivers[k]/N;
+  const top=Object.entries(means).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,3);
+  const g=(ok,txt)=>el('li',{class:ok?'win':'loss'},(ok?'✔ ':'✘ ')+txt);
+  body.append(el('h2',{id:'endTitle',class:st.win?'win':'loss'},st.win?'🏆 Mandate secured!':'💥 Mandate lost'),
+    el('ul',null,g(st.gates.mandate,'Mandate '+st.score+' (need ≥ 60)'),g(st.gates.contribution,'Cumulative contribution '+fmtInr(st.total)+' (need ≥ ₹0)'),g(st.gates.boycott,'Boycotters '+st.boycott+' (need ≤ 36)')),
+    el('p',null,'Top average model drivers at day 10: '+top.map(([k,v])=>k+' '+(v>=0?'+':'')+v.toFixed(3)).join(', ')),
+    el('p',{class:'caption comedy'},r.personaName+': “'+r.caption+'”'),
+    el('p',{class:'note'},'Synthetic model experiment, not a forecast. Branch actors: '+[...new Set(S.history.slice(1).map(h=>h.actor))].join(', ')+'.'),
+    el('div',{class:'btnrow'},el('button',{onclick:()=>{closeEnd();runMatch()}},'⚖ Compare with planner'),el('button',{onclick:doUndo},'↶ Undo last day'),el('button',{onclick:doReset},'⟲ Reset'),el('button',{onclick:exportJson},'⬇ JSON'),el('button',{onclick:exportCsv},'⬇ CSV'),el('button',{onclick:closeEnd},'Close')));
+  const d=$('endDlg');if(dlgOpen(d))return;if(typeof d.showModal==='function'){d.showModal()}else{d.classList.add('dlg-fallback');d.setAttribute('open','')}
+  const first=body.querySelector('button');if(first)first.focus();
+}
+
+/* ---- comparison + export ---- */
+function runMatch(){if(S.history.length<=1){setStatus('Commit at least one day before comparing.');return}stopTimer();ui.comparison=runMatchedComparison(S);renderCompare();setStatus('Matched comparison computed for '+ui.comparison.days+' day(s).')}
+function download(name,text,mime){const blob=new Blob([text],{type:mime});if(window.navigator&&typeof navigator.msSaveOrOpenBlob==='function'){navigator.msSaveOrOpenBlob(blob,name);return}
+  const url=URL.createObjectURL(blob),a=el('a',{href:url,download:name});if(!('download' in a)){window.open(url,'_blank');setStatus('This browser opened the file in a new tab — use Share/Save to keep it.');setTimeout(()=>URL.revokeObjectURL(url),60000);return}
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportJson(){download('tribal-india-'+S.scenarioId+'-day'+tail().day+'.json',JSON.stringify(buildExport(S,ui.comparison),null,2),'application/json');setStatus('JSON exported (synthetic flag included).')}
+function exportCsv(){let rows=sessionRows(S,'human');if(ui.comparison)rows=rows.concat(sessionRows(ui.comparison.plannerSession,'planner'));download('tribal-india-'+S.scenarioId+'-day'+tail().day+'.csv',toCsv(rows),'text/csv');setStatus('CSV exported: '+rows.length+' row(s).')}
+
+/* ---- wiring ---- */
+function init(){
+  const ss=$('scenario');for(const s of Object.values(SCENARIOS))ss.append(el('option',{value:s.id},s.name));
+  const ps=$('persona');for(const p of PERSONAS)ps.append(el('option',{value:p.id},p.name));ps.append(el('option',{value:'random'},'Roulette (per-day pick)'));
+  setPolicy(defaultPolicy());buildCitizenOptions();populateVoices();if(hasSpeech())speechSynthesis.onvoiceschanged=populateVoices;
+  ['fee','explain','credit','option'].forEach(id=>$(id).addEventListener('input',updatePolicyOutputs));
+  $('stepBtn').onclick=()=>{stopTimer();humanTurn()};
+  $('autoBtn').onclick=()=>startAuto('human');
+  $('planStepBtn').onclick=()=>{stopTimer();plannerTurn()};
+  $('planAutoBtn').onclick=()=>startAuto('planner');
+  $('pauseBtn').onclick=()=>{stopTimer();setStatus('Paused at day '+tail().day+'.')};
+  $('undoBtn').onclick=doUndo;
+  $('resetBtn').onclick=()=>{if(S.history.length>1&&!ui.resetArmed){ui.resetArmed=setTimeout(()=>{ui.resetArmed=null;$('resetBtn').textContent='⟲ Reset run'},3000);$('resetBtn').textContent='Click again to reset';return}clearTimeout(ui.resetArmed);ui.resetArmed=null;$('resetBtn').textContent='⟲ Reset run';doReset()};
+  $('chaosBtn').onclick=()=>{ui.pendingChaos=ui.pendingChaos?0:1;updateButtons();renderPreview();setStatus(ui.pendingChaos?'Apocalypse card armed for the next day.':'Apocalypse card disarmed.')};
+  $('apologyBtn').onclick=()=>{const p=readPolicy();setPolicy({fee:p.fee,explain:100,credit:10,option:p.option});setStatus('Apology preset loaded (not committed).')};
+  $('challengeBtn').onclick=()=>{setPolicy({fee:Math.min(60,scen().defaultFee*2),explain:0,credit:0,option:false});setStatus('Challenge preset loaded: high fee, zero explanation (not committed).')};
+  ss.onchange=()=>{const id=ss.value;if(S.history.length>1){ss.value=S.scenarioId;const area=$('confirmArea');area.textContent='';
+      area.append(el('div',{class:'confirm-bar',role:'alertdialog','aria-label':'Confirm scenario change'},'Switching scenario discards this run (day '+tail().day+'). ',el('button',{class:'primary',onclick:()=>{area.textContent='';ss.value=id;switchScenario(id)}},'Switch to '+SCENARIOS[id].name),el('button',{onclick:()=>{area.textContent=''}},'Cancel')));area.querySelector('button').focus();return}switchScenario(id)};
+  $('researchToggle').onchange=e=>{ui.research=e.target.checked;document.body.classList.toggle('research-mode',ui.research);if(ui.research)stopSpeech();$('researchDrawer').open=ui.research||$('researchDrawer').open};
+  ps.onchange=()=>{ui.persona=ps.value;stopSpeech();renderNews()};
+  $('rouletteBtn').onclick=()=>{ui.persona='random';ps.value='random';stopSpeech();renderNews()};
+  $('speakBtn').onclick=()=>{const e=tail(),p=prevEntry(),r=report(e.world,p?p.world:null,scen(),ui.persona);speak(r.headline+'. '+r.caption,r.persona)};
+  $('stopBtn').onclick=stopSpeech;
+  $('muteToggle').onchange=e=>{ui.muted=e.target.checked;if(ui.muted)stopSpeech()};
+  $('autoSpeak').onchange=e=>{ui.autoSpeak=e.target.checked};
+  $('voice').onchange=()=>{stopSpeech()};
+  $('citizen').onchange=e=>{ui.selected=e.target.value===''?null:Number(e.target.value);drawGraph();renderInspector()};
+  $('graph').addEventListener('click',ev=>{const rc=$('graph').getBoundingClientRect(),mx=ev.clientX-rc.left,my=ev.clientY-rc.top;let best=null,bd=144;
+    for(const a of tail().world.agents){const [x,y]=nodePos(a),d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best=a.id}}if(best!==null){ui.selected=best;$('citizen').value=String(best);drawGraph();renderInspector()}});
+  $('matchBtn').onclick=runMatch;
+  $('presetBtn').onclick=()=>{ui.presets=branches(scen(),readPolicy());renderCompare();setStatus('Fixed-policy presets computed (constant policies, no shocks).')};
+  $('exportJson').onclick=exportJson;$('exportCsv').onclick=exportCsv;
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'||ev.key==='Esc'){const d=$('endDlg');if(d.classList.contains('dlg-fallback'))closeEnd()}});
+  let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawGraph();drawTimeline()},120)});
+  render();
+}
+const sr=el('div',{id:'sr',class:'sr-only','aria-live':'polite'});document.body.append(sr);
+init();
+const banner=$('compatBanner');if(banner)banner.parentNode.removeChild(banner);
+window.TI={get session(){return S},api:API};
+})();
+</script>
+</body>
+</html>

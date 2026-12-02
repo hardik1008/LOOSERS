@@ -1,0 +1,13 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+# local tooling
+.claude/settings.local.json
+.vercel/
+node_modules/
+# exports downloaded while testing
+tribal-india-*.json
+tribal-india-*.csv
