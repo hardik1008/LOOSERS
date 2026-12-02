@@ -228,10 +228,11 @@ section('export',()=>{
 
 section('no network / static',()=>{
   check(!/XMLHttpRequest|WebSocket|navigator\.sendBeacon|import\s*\(/.test(html),'no other network APIs');
-  check((html.match(/fetch\(([^,)]+)/g)||[]).every(f=>/fetch\((path|'\/api\/)/.test(f)),'fetch only targets same-origin /api');
+  check((html.match(/fetch\(([^,)]+)/g)||[]).every(f=>/fetch\((path|'\/api\/|OLLAMA_URL)/.test(f)),'fetch only targets same-origin /api or the fixed local Ollama URL');
+  check(/const OLLAMA_URL='http:\/\/127\.0\.0\.1:11434\/api\/generate'/.test(html),'Ollama endpoint is a fixed loopback constant');
   check(!/fetch\(/.test(code),'engine script never fetches');
   check(!/<(script|link|img|iframe)[^>]+(src|href)\s*=\s*["']?https?:/i.test(html),'no remote assets');
-  check(/connect-src 'self'/.test(html)&&!/connect-src[^;"]*https?:/.test(html),'CSP allows only same-origin backend');
+  check(/connect-src 'self' http:\/\/127\.0\.0\.1:11434">/.test(html),'CSP allows only same-origin backend and local Ollama (loopback)');
   check(!/\beval\s*\(|new Function/.test(html),'no eval');
 });
 

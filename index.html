@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' http://127.0.0.1:11434">
 <title>TRIBAL INDIA — Ek Desh, Hazaar Opinions</title>
 <style>
 :root{--bg:#10151c;--panel:#18202b;--panel2:#1f2936;--line:#2c3a4b;--text:#e8eef5;--muted:#9aa8b8;--saffron:#ff9e43;--mint:#3ddc97;--coral:#ff6b6b;--slate:#8a96a8;--focus:#ffd29a}
@@ -191,6 +191,7 @@ canvas#world{width:100%;display:block;cursor:pointer;touch-action:manipulation}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,158,67,.6)}50%{box-shadow:0 0 0 14px rgba(255,158,67,0)}}
 @media (prefers-reduced-motion:reduce){.cine-lines,.cine-mascot,.in-play{animation:none!important}.mg-in,#feed li.mg-in,.kpi .v.mg-pop{animation:none}}
 @media (max-width:640px){.ar-top{flex-direction:column}.in-title{font-size:40px}.ar-vs{font-size:48px}}
+.cmt-box{margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:10px}.cmt-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.cmt-out .cmt-c{font-weight:700;color:#ffe9c9}.cmt-r{margin:4px 0;padding-left:16px}.cmt-r li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -1086,7 +1087,7 @@ function init(){
 const sr=el('div',{id:'sr',class:'sr-only','aria-live':'polite'});document.body.append(sr);
 init();
 const banner=$('compatBanner');if(banner)banner.parentNode.removeChild(banner);
-window.TI={get session(){return S},api:API,loadPolicy:function(p){const v=validateAction(p,scen());if(!v.ok)return false;setPolicy(v.action);return true},selectCitizen:function(id){ui.selected=id;$('citizen').value=String(id);drawGraph();renderInspector()},get selected(){return ui.selected},get persona(){return ui.persona},setStatus:setStatus};
+window.TI={get session(){return S},api:API,speak:function(t,p){speak(t,p)},loadPolicy:function(p){const v=validateAction(p,scen());if(!v.ok)return false;setPolicy(v.action);return true},selectCitizen:function(id){ui.selected=id;$('citizen').value=String(id);drawGraph();renderInspector()},get selected(){return ui.selected},get persona(){return ui.persona},setStatus:setStatus};
 })();
 </script>
 <script>
@@ -1569,7 +1570,110 @@ resize();syncAnim(false);setView(true);
 let seen=false;try{seen=sessionStorage.getItem('ti_intro_seen')==='1'}catch(e){}
 if(seen){intro.hidden=true}else startIntro();
 schedule();
-window.TIMotion={beforeEnd:beforeEnd,perf:function(){return {fps:perf.fps,avgMs:perf.avg,p95Ms:perf.p95,mode:mode,dpr:DPR,particles:parts.length,pulses:pulses.length}},setMode:function(m){if(MODES[m]){gm.value=m;gm.onchange()}},reset:hardReset};
+window.TIMotion={beforeEnd:beforeEnd,perf:function(){return {fps:perf.fps,avgMs:perf.avg,p95Ms:perf.p95,mode:mode,dpr:DPR,particles:parts.length,pulses:pulses.length}},setMode:function(m){if(MODES[m]){gm.value=m;gm.onchange()}},reset:hardReset,react:function(list){(list||[]).slice(0,4).forEach(function(x){if(x&&typeof x.i==='number'&&typeof x.text==='string')bubble(x.i,x.text.slice(0,60),4.5)})}};
+})();
+</script>
+
+<script>
+/* ---------- Live commentary layer (presentation only) ----------
+   After each committed day: picks real citizens whose recorded state changed, shows their
+   reactions as bubbles on the world map and speaks a funny line from the selected ORIGINAL
+   commentator. Optional local LLM (Ollama on this computer) can write the jokes; the numbers
+   always come from the simulation log, and the LLM output never feeds back into the engine.
+   Falls back to built-in lines if Ollama is off, slow, or returns anything unsafe. */
+(function(){'use strict';
+if(!window.TI)return;
+const TI=window.TI,$=id=>document.getElementById(id);
+const OLLAMA_URL='http://127.0.0.1:11434/api/generate';
+const NICK=['Paisa Vasool Party','Roz Ka Customer Club','WhatsApp University','Hisaab Kitaab Committee','Monthly Budget Mandal','Reel Life Brigade','Aalsi Express','Nyay Sena'];
+const LINES={
+  joined:['Boycott! Itna surcharge? Main toh ghar ki chai piyunga.','Group mein forward kar diya: BOYCOTT karo!','Hisaab nahi diya, toh hum bhi nahi denge.'],
+  stopped:['Thoda ruk ke dekhte hain… mehenga lag raha hai.','Aaj nahi bhai, mahine ka end hai.','Hmm. Kal sochenge.'],
+  started:['Chalo, aaj toh paisa vasool lag raha hai!','Order placed! Credit mil gaya, mood ban gaya.','Explanation samajh aaya, le lete hain.'],
+  returned:['Gussa khatam, chai shuru. Wapas aa gaye!','Theek hai, iss baar maaf kiya.','Redemption arc mein hum bhi hain!'],
+  same:['Same to same. Kuch nahi badla.','Hum toh dekh rahe hain, popcorn ke saath.']
+};
+/* Words that must never appear in generated jokes (protected traits, real-person parody). */
+const BLOCK=/\b(caste|religion|hindu|muslim|christian|sikh|jain|dalit|brahmin|gender|women|woman|girls?|men\b|disab|handicap|old people|bihari|madrasi|punjabi|gujarati|bengali|marathi|north[- ]?east|race|racist|sidhu|kapil|samay|raina|modi|rahul|kejriwal|srk|salman|amitabh)/i;
+
+function el(tag,attrs,text){const e=document.createElement(tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e}
+/* controls in the Newsroom */
+const anchor=$('sfxToggle')&&$('sfxToggle').parentNode;
+const box=el('div',{class:'cmt-box'});
+const live=el('input',{type:'checkbox',id:'liveCmt'});live.checked=true;
+const lv=el('label',{class:'chk'});lv.appendChild(live);lv.appendChild(document.createTextNode(' 🎙 Live commentary after each day'));
+const eng=el('select',{id:'cmtEngine','aria-label':'Commentary writer'});eng.appendChild(el('option',{value:'builtin'},'Built-in jokes (offline)'));eng.appendChild(el('option',{value:'ollama'},'Ollama local LLM (on this computer)'));
+const model=el('input',{type:'text',id:'ollamaModel',value:'llama3.2',maxlength:'40',style:'width:110px','aria-label':'Ollama model name'});
+const row=el('div',{class:'cmt-row'});const l1=el('label',null,'Writer ');l1.appendChild(eng);row.appendChild(l1);const l2=el('label',null,' Model ');l2.appendChild(model);row.appendChild(l2);
+const out=el('div',{id:'liveCmtOut',class:'cmt-out','aria-live':'polite'});
+const note=el('p',{class:'note'},'Commentators are original fictional characters (pick one above). Jokes are fiction; numbers come from the simulation log. Ollama needs `ollama serve` running locally; if it is unavailable the built-in lines are used.');
+box.appendChild(lv);box.appendChild(row);box.appendChild(out);box.appendChild(note);
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor.nextSibling);
+model.disabled=true;eng.onchange=function(){model.disabled=eng.value!=='ollama'};
+
+function pick(arr,seed){return arr[Math.abs(seed)%arr.length]}
+function clean(s,max){if(typeof s!=='string')return null;s=s.replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim();if(!s||BLOCK.test(s))return null;return s.length>max?s.slice(0,max-1)+'…':s}
+
+function collect(){
+  const h=TI.session.history;if(h.length<2)return null;
+  const e=h[h.length-1],p=h[h.length-2],A=e.world.agents,B=p.world.agents;
+  const groups={joined:[],returned:[],started:[],stopped:[]};
+  for(let i=0;i<A.length;i++){const a=A[i].state,b=B[i].state;
+    if(a==='boycott'&&b!=='boycott')groups.joined.push(i);else if(b==='boycott'&&a!=='boycott')groups.returned.push(i);
+    else if(a==='buy'&&b!=='buy')groups.started.push(i);else if(a!=='buy'&&b==='buy')groups.stopped.push(i)}
+  const people=[];['joined','returned','started','stopped'].forEach(function(k){if(people.length<3&&groups[k].length)people.push({i:groups[k][0],kind:k})});
+  for(const k of ['joined','returned','started','stopped'])for(const i of groups[k].slice(1)){if(people.length>=3)break;people.push({i:i,kind:k})}
+  if(!people.length)people.push({i:(e.day*37)%A.length,kind:'same'});
+  people.forEach(function(x){x.tribe=NICK[A[x.i].t]});
+  const persona=TI.persona,pr=(TI.api.PERSONAS||[]).find(function(q){return q.id===persona})||{name:'Commentator'};
+  return {day:e.day,scenario:TI.api.SCENARIOS[TI.session.scenarioId].name,action:e.action,
+    buy:[p.stats.buy,e.stats.buy],boycott:[p.stats.boycott,e.stats.boycott],trust:Math.round(e.stats.trust*100),
+    contribution:e.stats.contribution,mandate:e.stats.score,events:(e.events||[]).map(function(x){return x.type}),
+    people:people,persona:pr.name,headline:($('headline')||{}).textContent||'',caption:($('caption')||{}).textContent||''};
+}
+function builtin(f){
+  return {commentary:(f.caption||f.headline||'Day '+f.day+' done.'),
+    reactions:f.people.map(function(x,k){return x.tribe+' #'+x.i+': '+pick(LINES[x.kind],x.i+f.day+k)})};
+}
+let seq=0,ctrl=null;
+function ollama(f,cb){
+  const m=model.value.trim();if(!/^[A-Za-z0-9._:\/-]{1,40}$/.test(m)){cb(null,'invalid model name');return}
+  const prompt='You are '+f.persona+', a fictional, original Indian comedy commentator (not any real person). Write funny Hinglish lines about a synthetic business simulation. '+
+    'Rules: roast the DECISION, never any group of people; never mention gender, caste, religion, region, age, disability or real people; use ONLY these facts and numbers; keep each line under 25 words. '+
+    'Facts: scenario '+f.scenario+', day '+f.day+' of 10, policy fee Rs '+f.action.fee+', explained '+f.action.explain+'%, credit Rs '+f.action.credit+
+    ', buyers '+f.buy[0]+' -> '+f.buy[1]+' of 144, boycotting '+f.boycott[0]+' -> '+f.boycott[1]+', average trust '+f.trust+'%, contribution today Rs '+f.contribution+', mandate score '+f.mandate+'/100, events: '+(f.events.join(', ')||'none')+'. '+
+    'Citizens to voice: '+f.people.map(function(x,k){return (k+1)+') '+x.tribe+' member who '+({joined:'just joined the boycott',returned:'came back from the boycott',started:'started buying',stopped:'stopped buying',same:'did not change'})[x.kind]}).join('; ')+'. '+
+    'Reply as JSON only: {"commentary":"one line by the commentator","reactions":["line for citizen 1", ...]}';
+  try{ctrl=window.AbortController?new AbortController():null}catch(e){ctrl=null}
+  const timer=setTimeout(function(){if(ctrl)ctrl.abort()},12000);
+  fetch(OLLAMA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m,prompt:prompt,stream:false,format:'json',options:{temperature:0.9,num_predict:220}}),signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(function(j){clearTimeout(timer);let o=null;try{o=JSON.parse(j.response)}catch(e){}
+      if(!o||typeof o!=='object'){cb(null,'unreadable reply');return}
+      const c=clean(o.commentary,180),rs=Array.isArray(o.reactions)?o.reactions.slice(0,f.people.length).map(function(s){return clean(s,120)}):[];
+      if(!c||rs.length!==f.people.length||rs.some(function(s){return !s})){cb(null,'reply failed the safety/format check');return}
+      cb({commentary:c,reactions:rs.map(function(s,k){return f.people[k].tribe+' #'+f.people[k].i+': '+s})},null)})
+    .catch(function(e){clearTimeout(timer);cb(null,e&&e.name==='AbortError'?'timed out':'not reachable')});
+}
+function show(f,res,src){
+  out.textContent='';
+  const h=el('div',{class:'cmt-c mg-in'},'🎙 '+f.persona+': “'+res.commentary+'”');out.appendChild(h);
+  const ul=el('ul',{class:'cmt-r'});res.reactions.forEach(function(r,k){const li=el('li',{class:'mg-in'},'💬 '+r);li.style.animationDelay=(0.15*(k+1))+'s';ul.appendChild(li)});out.appendChild(ul);
+  out.appendChild(el('div',{class:'note'},'Source: '+src+' · day '+f.day+' · numbers from the simulation log'));
+  if(window.TIMotion&&typeof window.TIMotion.react==='function')window.TIMotion.react(f.people.map(function(x,k){return {i:x.i,text:res.reactions[k].split(': ').slice(1).join(': ')}}));
+  if(live.checked&&typeof TI.speak==='function')TI.speak(res.commentary+' … '+res.reactions.map(function(r){return r.split(': ').slice(1).join(': ')}).join(' … '),TI.persona);
+}
+document.addEventListener('ti:commit',function(){
+  if(!live.checked)return;const my=++seq;
+  setTimeout(function(){
+    const f=collect();if(!f)return;
+    if(eng.value!=='ollama'){show(f,builtin(f),'built-in lines');return}
+    out.textContent='';out.appendChild(el('div',{class:'note'},'🤖 Ollama is writing the commentary…'));
+    ollama(f,function(res,err){if(my!==seq)return;if(res)show(f,res,'Ollama ('+model.value.trim()+', local)');else show(f,builtin(f),'built-in lines (Ollama '+err+')')});
+  },60);
+});
+function cancel(){seq++;if(ctrl){try{ctrl.abort()}catch(e){}}out.textContent=''}
+document.addEventListener('ti:reset',cancel);document.addEventListener('ti:undo',cancel);
 })();
 </script>
 

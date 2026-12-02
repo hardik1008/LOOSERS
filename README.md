@@ -38,13 +38,20 @@ The **matched comparison** replays the planner from the same day-0 snapshot, see
 ## How to run
 - **Online:** https://loosers-ten.vercel.app (no login, no install).
 - **Locally:** double-click `index.html`, or run `python -m http.server 8000` and open http://localhost:8000.
-- **Tests:** `node test.cjs` (Node 16+, no npm install). It runs 411 baseline + 2,914 regression assertions, including the bias audit and checks that the motion layer cannot change simulation state.
+- **Tests:** `node test.cjs` (Node 16+, no npm install). It runs 411 baseline + 2,915 regression assertions, including the bias audit and checks that the motion layer cannot change simulation state.
 
 ## Motion graphics (game feel)
 A living procedural Indian city replaces the dot graph by default (the raw network is one click away in **Research network**). 144 animated characters mirror each citizen's recorded state. Rumour and boycott pulses travel along recorded social links. Event-driven cinematics (tribe entrances, Paisa Vasool Revolution, MBA Degree Cancelled, Mummy Disappointment, WhatsApp University, Redemption Arc, Janta Ka Court) use only facts from the log. There is also a Human-vs-Algorithm fighting-game arena built from the matched comparison, a multiverse rewind effect, Web Audio SFX and a skippable intro. Graphics modes are High, Balanced and Low (Low is the default under reduced motion). Animation can't touch the simulation (tested). Details and measured frame rates: [MOTION_DESIGN.md](MOTION_DESIGN.md).
 
+## Live commentary (optional local LLM)
+After every simulated day, the commentator you pick (8 **original** fictional characters, such as Cricket Paaji, Mummy and Robo-Cat) speaks a funny line in the background. Up to 3 real citizens whose recorded state changed react in speech bubbles on the city map. Toggle: **🎙 Live commentary** in the Newsroom.
+- **Writer: Built-in jokes** (default, offline) or **Ollama local LLM**. To use Ollama, install it, run `ollama pull llama3.2` and `ollama serve`, open the app locally (`python -m http.server 8000`), and pick Ollama. The app calls only `http://127.0.0.1:11434` (a fixed address, allowed in the CSP).
+- **Guardrails:** the LLM only writes jokes. It gets the day's facts from the simulation log, and its text never goes back into the simulation or the planner. Replies must be valid JSON. They are length-capped, shown as text only, and rejected (falling back to built-in lines) if they mention protected traits or real people, or if Ollama is slow or offline.
+- Commentators are deliberately **not** real celebrities: impersonating real people breaks the RTY ethics rules.
+- Not verified: Ollama was not installed on the build machine, so the LLM path is tested only for the fallback. Using it from the https Vercel site also needs `OLLAMA_ORIGINS=https://loosers-ten.vercel.app`, and the browser may still block it.
+
 ## What we used
-Plain HTML, CSS and JavaScript (ES2017), Canvas 2D, CSS animations, Web Audio (synthesised SFX), and the browser's built-in `speechSynthesis` (optional). **No libraries, no frameworks, no LLM or external APIs, no network calls.** Built with Claude Code (claude-opus-5-5) as the coding agent. Hosted on Vercel (static).
+Plain HTML, CSS and JavaScript (ES2017), Canvas 2D, CSS animations, Web Audio (synthesised SFX), and the browser's built-in `speechSynthesis` (optional). **No libraries, no frameworks, no hosted LLM.** Optional: a local Ollama LLM for commentary jokes only (off by default). The backend uses the free World Bank API and Supabase storage. Built with Claude Code (claude-opus-5-5) as the coding agent. Hosted on Vercel (static).
 
 ## What is implemented (see STATUS.md for evidence)
 144 synthetic citizens in 8 behavioural tribes and 6 budget profiles; seeded social graph; three scenarios, each with its own rule (chai value bundle, commute off-peak discount for flexible riders, campus meal support for tight-budget citizens) and a visible scheduled shock; 10-day mandate with win/loss gates; true one-day undo plus separate reset; immutable history and event log; a local bounded planner agent (1 turn or auto-run) with an inspectable trace; a matched Human-vs-Planner comparison and labelled fixed-policy presets; 8 original comic commentators, group-chat and meme cards, achievements, optional device speech with mute; citizen inspector with signed model drivers; research drawer with bias audit; JSON/CSV export.
