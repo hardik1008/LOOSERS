@@ -14,6 +14,11 @@ The supplied package contained the docs and `test.cjs` but **not the baseline `i
 - Verified: a 28-assertion compatibility section in `tests/regression.cjs`. A mutation run confirmed that injecting `?.`, `??`, `||=`, object spread, `.at()` or `catch{}` makes the suite fail. The `<dialog>` fallback was exercised in Chromium by removing `showModal`/`close` (overlay centred, focus moved, Esc closes). Banner removed after init; 0 console errors.
 - Not verified on real old devices: only Chromium (desktop pane) and Node 24 were available. Safari, Firefox and older versions were checked by code audit and simulation, not by running them.
 
+## Deployment (verified 2026-12-02)
+- GitHub: hardik1008/LOOSERS, branch `main`.
+- Vercel project `loosers` (static, preset Other), live at https://loosers-ten.vercel.app. Auto-deploys on every push to `main`.
+- Live smoke test: page loads v1.1.0, step / planner turn / undo / matched comparison work, old-browser banner removed. Tests and dev files return 404. Security headers present (nosniff, no-referrer, Permissions-Policy, HSTS). The page's CSP blocks network calls in production.
+
 ## Not verified
 - **Voice audio was not heard.** `speechSynthesis` exists in the test browser (5 voices) and Speak ran without error, but nobody listened. Captions always show.
 - The JSON/CSV **download click** was not triggered in the browser (the builders were checked in-page and in Node). Click Export once before the demo.

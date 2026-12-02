@@ -6,6 +6,8 @@
 
 **Ek desh, hazaar opinions. Janta maaf nahi karegi, but the rewind button will.**
 
+**Live demo:** https://loosers-ten.vercel.app · **Repo:** https://github.com/hardik1008/LOOSERS
+
 A game-shaped research sandbox: manage a fictional Indian society, observe simulated citizen reactions, compare policies and enjoy humorous commentary grounded in the simulation.
 
 ## Start in under one minute
