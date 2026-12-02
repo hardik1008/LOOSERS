@@ -25,6 +25,9 @@ python -m http.server 8000
 ```
 Then open http://localhost:8000 (or just double-click `index.html`). Tests: `node test.cjs` (baseline + regression suite).
 
+## Deployment
+Hosted on Vercel as a static site (project `loosers`, preset "Other", no build step; see `vercel.json`). Every push to `main` on GitHub (hardik1008/LOOSERS) redeploys production automatically. `.vercelignore` keeps tests and dev tooling off the live site. The page loads no third-party resources, so it works the same locally and on Vercel.
+
 ## Compatibility (app v1.1.0)
 | Environment | Support |
 |---|---|
