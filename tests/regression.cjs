@@ -204,7 +204,7 @@ section('commentary isolation',()=>{
   check(outs.every(o=>typeof o.caption==='string'&&o.caption.length>0&&o.facts.includes('Day 4')&&!/\{\w+\}/.test(o.caption)));
   check(new Set(outs.map(o=>o.facts)).size===1,'facts independent of persona');
   check(J(T.report(e.world,p.world,'chai','mummy'))===J(T.report(e.world,p.world,'chai','mummy')),'deterministic');
-  check(T.PERSONAS.length===8);
+  check(T.PERSONAS.length===10);check(T.PERSONAS.slice(8).every(x=>x.name.indexOf('(original character)')>=0),'new commentators are labelled original characters');
   const hot=outs[0];if(T.currentEntry(s).stats.rumour>0.25)check(hot.chat&&hot.chat.exposurePct===Math.round(e.stats.rumour*100));else check(hot.chat===null);
   // all persona line templates render without leftover placeholders for every mood
   for(const per of T.PERSONAS)for(const k of ['neg','rec','neu','win','loss'])check(per[k].length>=1);

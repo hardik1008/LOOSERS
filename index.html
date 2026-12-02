@@ -665,7 +665,17 @@ const PERSONAS=[
     neg:['Moh maya chhodo, refund process karo.','{joined} bhakt ruth gaye. Fee ka lobh dukh ka kaaran hai.','Rumour ek maya hai, par asar asli hai.'],
     rec:['Shanti wapas aa rahi hai.','{returned} aatmaayein laut aayi. Pardarshita hi moksha hai.','Trust {trust}. Sab theek hoga, vatsa.'],
     neu:['{buy} grahak, trust {trust}. Madhyam marg chal raha hai.','Dhyaan lagao. Kal phir parinaam aayega.'],
-    win:['Kalyan ho! Mandate {score}. Moksha prapt.'],loss:['Karma ka hisaab: {failed} miss. Agle janam mein, yaani Reset mein.']}
+    win:['Kalyan ho! Mandate {score}. Moksha prapt.'],loss:['Karma ka hisaab: {failed} miss. Agle janam mein, yaani Reset mein.']},
+  {id:'shayari',name:'Shayari Singh, Thoko Taali Commentator (original character)',pitch:1.0,rate:1.15,lang:'en-IN',
+    neg:['Thoko taali! Fee itni oonchi, jaise patang bina dor ki: {joined} log ud gaye!','Arz kiya hai: surcharge laga diya, trust {trust} reh gaya, janta ne kaha bye-bye!','Guru, yeh decision nahi, Diwali ka phuljhadi hai: chamka, phir dhuaan!'],
+    rec:['Thoko taali! {returned} log wapas aaye, jaise ghar ka khana yaad aaya!','Arz kiya hai: explain kiya pyaar se, buyers {buy} ho gaye, waah waah!','Guru, yeh comeback dekh ke toh scoreboard bhi naach raha hai!'],
+    neu:['Na garmi, na sardi: {buy} buyers, trust {trust}. Mausam theek hai, guru.','Shaant samundar, par toofan ki taiyaari rakho!'],
+    win:['Thoko taali! Mandate {score}! Aaj toh trophy bhi selfie maang rahi hai!'],loss:['Arz kiya hai: {failed} miss hua, match haath se gaya, ab Reset hi sahaara hai!']},
+  {id:'roastraja',name:'Roast Raja, Deadpan Stand-up (original character)',pitch:0.85,rate:1.0,lang:'en-IN',
+    neg:['Bhai ne {joined} customers ko boycott pe bhej diya. Itna talent? Netflix special banta hai.','Trust {trust}. Mere ex ka bhi isse zyada tha.','Is policy ko dekh ke Excel ne khud ko delete kar liya.'],
+    rec:['{returned} log wapas aa gaye. Matlab janta ka dil bada hai, aapka nahi.','Buyers {buy}. Accha hai, kabhi kabhi andhe ke haath bhi bater lag jaata hai.','Comeback? Theek hai, abhi taali nahi, pehle bill dikhao.'],
+    neu:['{buy} buyers, trust {trust}. Itna boring din, mera audience bhi so gaya.','Kuch nahi hua. Bilkul meri dating life ki tarah.'],
+    win:['Mandate {score}. Jeet gaye. Ab LinkedIn pe 10 paragraph mat likhna.'],loss:['{failed} miss. Haar gaye. Koi baat nahi, roast material free mein mil gaya.']}
 ];
 const PERSONA_BY_ID={};for(const p of PERSONAS)PERSONA_BY_ID[p.id]=p;
 const PRIORITY=['game_result','negative_contribution','boycott_join','rumour_high','boycott_return','trust_recovery','trust_drop','shock','participation_change'];
