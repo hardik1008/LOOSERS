@@ -1613,7 +1613,7 @@ function el(tag,attrs,text){const e=document.createElement(tag);if(attrs)for(con
 /* controls in the Newsroom */
 const anchor=$('sfxToggle')&&$('sfxToggle').parentNode;
 const box=el('div',{class:'cmt-box'});
-const live=el('input',{type:'checkbox',id:'liveCmt'});live.checked=true;
+const live=el('input',{type:'checkbox',id:'liveCmt'});live.checked=true;live.onchange=function(){if(!live.checked){seq++;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}};
 const lv=el('label',{class:'chk'});lv.appendChild(live);lv.appendChild(document.createTextNode(' 🎙 Live commentary after each day'));
 const eng=el('select',{id:'cmtEngine','aria-label':'Commentary writer'});eng.appendChild(el('option',{value:'builtin'},'Built-in jokes (offline)'));eng.appendChild(el('option',{value:'ollama'},'Ollama local LLM (on this computer)'));
 const model=el('input',{type:'text',id:'ollamaModel',value:'llama3.2',maxlength:'40',style:'width:110px','aria-label':'Ollama model name'});
@@ -1638,7 +1638,7 @@ function collect(){
   for(const k of ['joined','returned','started','stopped'])for(const i of groups[k].slice(1)){if(people.length>=3)break;people.push({i:i,kind:k})}
   if(!people.length)people.push({i:(e.day*37)%A.length,kind:'same'});
   people.forEach(function(x){x.tribe=NICK[A[x.i].t]});
-  const persona=TI.persona,pr=(TI.api.PERSONAS||[]).find(function(q){return q.id===persona})||{name:'Commentator'};
+  const persona=TI.persona,pr=(TI.api.PERSONAS||[]).find(function(q){return q.id===persona})||{name:((($('personaTag')||{}).textContent||'').replace(/ says:$/,'')||'Commentator')};
   return {day:e.day,scenario:TI.api.SCENARIOS[TI.session.scenarioId].name,action:e.action,
     buy:[p.stats.buy,e.stats.buy],boycott:[p.stats.boycott,e.stats.boycott],trust:Math.round(e.stats.trust*100),
     contribution:e.stats.contribution,mandate:e.stats.score,events:(e.events||[]).map(function(x){return x.type}),
@@ -1678,9 +1678,9 @@ function show(f,res,src){
 }
 function voiceFor(){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices();return vs.find(function(v){return /hi-IN/.test(v.lang)})||vs.find(function(v){return /en-IN/.test(v.lang)})||null}
 function talk(main,lines){
-  const m=$('muteToggle');if((m&&m.checked)||!window.speechSynthesis||!window.SpeechSynthesisUtterance||document.body.classList.contains('research'))return;
+  const m=$('muteToggle');if((m&&m.checked)||!window.speechSynthesis||!window.SpeechSynthesisUtterance||($('researchToggle')&&$('researchToggle').checked))return;
   try{speechSynthesis.cancel();const v=voiceFor();
-    const pr=(TI.api.PERSONAS||[]).find(function(q){return q.id===TI.persona})||{pitch:1,rate:1.05};
+    const tag=(($('personaTag')||{}).textContent||'').replace(/ says:$/,''),pr=(TI.api.PERSONAS||[]).find(function(q){return q.id===TI.persona||q.name===tag})||{pitch:1,rate:1.05};
     const say=function(t,pitch,rate,after){const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.pitch=Math.max(0,Math.min(2,pitch));u.rate=Math.max(0.6,Math.min(1.6,rate));if(after)u.onend=after;speechSynthesis.speak(u)};
     say(main,pr.pitch||1,(pr.rate||1.05)*1.05,function(){if(window.TIMotion&&TIMotion.sfx)TIMotion.sfx('rimshot')});
     const voices=[[1.9,1.3],[0.5,0.95],[1.4,1.45],[0.8,1.2]];
@@ -1688,7 +1688,7 @@ function talk(main,lines){
   }catch(e){}
 }
 document.addEventListener('ti:commit',function(){
-  if(!live.checked)return;const my=++seq;
+  if(!live.checked||($('researchToggle')&&$('researchToggle').checked))return;const my=++seq;
   setTimeout(function(){
     const f=collect();if(!f)return;
     if(eng.value!=='ollama'){show(f,builtin(f),'built-in lines');return}
@@ -1701,18 +1701,33 @@ const strip=el('div',{class:'coach',role:'navigation','aria-label':'Next step'})
 const vt=document.querySelector('.viewtoggle');if(vt&&vt.parentNode)vt.parentNode.insertBefore(strip,vt);
 let compared=false;
 function stepBtn(label,id,on,done){const b=el('button',{class:'coach-s'+(on?' on':'')+(done?' done':'')},(done?'✔ ':'')+label);b.onclick=function(){const t=$(id);if(!t)return;if(t.tagName==='BUTTON'){t.click()}else{t.scrollIntoView({block:'center',behavior:'smooth'});try{t.focus()}catch(e){}}};return b}
+let touched=false;
+['fee','explain','credit','option'].forEach(function(id){const e=$(id);if(e)e.addEventListener('input',function(){if(!touched){touched=true;coach()}})});
+function tip(h){
+  if(h.length<2)return '';const e=h[h.length-1],p=h[h.length-2],a=e.action||{};
+  if(e.stats.boycott>p.stats.boycott&&a.explain<70)return ' Tip: boycott badh raha hai. Transparency 70%+ try karo.';
+  if(e.stats.contribution<0&&a.credit>0)return ' Tip: contribution negative hai. Credit kam karo.';
+  if(e.stats.boycott>p.stats.boycott&&a.fee>0)return ' Tip: surcharge kam karke dekho.';
+  if(e.stats.boycott<p.stats.boycott)return ' Sahi ja rahe ho: log wapas aa rahe hain.';
+  return '';
+}
 function coach(){
   if(!strip)return;const h=TI.session.history,day=h.length-1,end=day>=TI.api.DAYS;strip.textContent='';
-  const msg=day===0?'Kaisa hai be? Step 1: set a surcharge. Step 2: commit a day and watch the city react.':end?'Match khatam! Compare with the AI, rewind with Undo, or reset for a new future.':compared?'Ab kya? Undo to try another future, or keep playing to day 10.':'Nice! Keep committing days, or challenge the AI now.';
+  let step=day===0?(touched?2:1):end?(compared?5:3):(compared?4:(day>=3?3:2));
+  const msg=day===0?(touched?'Badhiya! Ab “Commit day” dabao aur city ka reaction dekho.':'Kaisa hai be? Pehle apni policy set karo: surcharge, transparency, credit.')
+    :end?(compared?'Match khatam! Naya future chahiye? Reset karo ya scenario badlo.':'Day 10 done! Ab dekho AI ne same conditions mein kya kiya.')
+    :compared?'Ab kya? Undo karke dusra future try karo, ya day 10 tak khelo.'
+    :'Day '+day+'/10.'+tip(h)+(day>=3?' AI ko challenge karne ka time!':'');
   strip.appendChild(el('span',{class:'coach-m'},'🧭 '+msg));
-  strip.appendChild(stepBtn('1 · Set fee','fee',day===0,day>0));
-  strip.appendChild(stepBtn('2 · Commit day ▶','stepBtn',day===0||(!end&&!compared),day>0&&end));
-  strip.appendChild(stepBtn('3 · ⚔ Compare with AI','matchBtn',day>0&&!compared,compared));
-  strip.appendChild(stepBtn('4 · ⏪ Undo / try again','undoBtn',compared,false));
+  strip.appendChild(stepBtn('1 · Set policy','fee',step===1,day>0||touched));
+  strip.appendChild(stepBtn('2 · Commit day ▶','stepBtn',step===2,end));
+  strip.appendChild(stepBtn('3 · ⚔ Compare with AI','matchBtn',step===3,compared));
+  strip.appendChild(stepBtn('4 · ⏪ Undo / try again','undoBtn',step===4,false));
+  if(end)strip.appendChild(stepBtn('5 · 🔁 New game','resetBtn',step===5,false));
 }
 document.addEventListener('ti:commit',function(){compared=false;coach()});
 document.addEventListener('ti:compare',function(){compared=true;coach()});
-document.addEventListener('ti:reset',function(){compared=false;cancel()});document.addEventListener('ti:undo',function(){compared=false;cancel()});
+document.addEventListener('ti:reset',function(){compared=false;touched=false;cancel()});document.addEventListener('ti:undo',function(){compared=false;cancel()});
 coach();
 const hi=el('div',{class:'cmt-c'},'🎙 '+GREET[0]+' Fee set kar aur “Commit day” daba. Phir dekh tamasha!');out.appendChild(hi);
 })();
