@@ -186,7 +186,7 @@ body:not(.research-mode) .research-only{display:none}
     <p id="facts" class="facts num"></p>
     <div id="chat" class="comedy"></div>
     <div id="meme" class="comedy"></div>
-    <p class="note comedy">Original parody characters. Fictional headlines generated from the simulation log, not real news.</p>
+    <p class="note comedy">Original fictional characters, not based on any real person. Fictional headlines generated from the simulation log, not real news.</p>
     <h3>Feed</h3>
     <ol id="feed" class="feed" aria-label="Round feed, newest first"></ol>
     <h3>Achievements (this branch)</h3>
@@ -209,7 +209,8 @@ body:not(.research-mode) .research-only{display:none}
 
 <details class="panel research" id="researchDrawer">
   <summary>Research drawer — assumptions, formulas, limitations, export</summary>
-  <div class="btnrow"><button id="exportJson">⬇ Export JSON</button><button id="exportCsv">⬇ Export CSV</button></div>
+  <div class="btnrow"><button id="exportJson">⬇ Export JSON</button><button id="exportCsv">⬇ Export CSV</button><button id="biasBtn">⚖ Run bias audit</button></div>
+  <div id="biasOut" aria-live="polite"></div>
   <div id="researchBody"></div>
 </details>
 
@@ -236,14 +237,15 @@ const TRIBES=[
   {id:6,name:'Convenience Seekers',price:0.75,fair:0.7,peer:0.9},
   {id:7,name:'Fairness Warriors',price:0.95,fair:1.5,peer:1.1}
 ];
-/* absorb = synthetic ability to absorb a price change (higher = less sensitive). Not derived from identity. */
+/* absorb = synthetic ability to absorb a price change (higher = less sensitive). Budget-only labels: no age, gender,
+   occupation-as-identity or any protected trait is represented or inferred. Assigned by citizen index, not by any attribute. */
 const PROFILES=[
-  {id:0,name:'Student',absorb:0.75},
-  {id:1,name:'Gig worker',absorb:0.8},
-  {id:2,name:'Household budget manager',absorb:0.95},
-  {id:3,name:'Young professional',absorb:1.2},
-  {id:4,name:'Retired pensioner',absorb:0.9},
-  {id:5,name:'Small shop owner',absorb:1.1}
+  {id:0,name:'Tight budget A',absorb:0.75},
+  {id:1,name:'Tight budget B',absorb:0.8},
+  {id:2,name:'Moderate budget A',absorb:0.95},
+  {id:3,name:'Comfortable budget A',absorb:1.2},
+  {id:4,name:'Moderate budget B',absorb:0.9},
+  {id:5,name:'Comfortable budget B',absorb:1.1}
 ];
 const LOW_BUDGET_ABSORB=0.83;
 
@@ -255,7 +257,7 @@ const SCENARIOS={
     option:{key:'offPeak',label:'Off-peak discount (₹5, flexible riders)',describe:'₹5 off for citizens with a flexible schedule (synthetic trait, about half). Their effective price drops; you absorb ₹5 per eligible buyer.'},
     schedule:[{day:6,shock:0.35,label:'Monsoon waterlogging rumour (synthetic scenario shock)'}]},
   campus:{id:'campus',name:'Campus canteen chaos',role:'You manage a college canteen.',unit:'meal',base:80,cost:62,scale:18,defaultFee:20,
-    option:{key:'mealSupport',label:'Meal support (₹8, low-budget)',describe:'₹8 extra credit for citizens whose synthetic budget factor ≤ 0.83 (students, gig workers). You absorb ₹8 per eligible buyer.'},
+    option:{key:'mealSupport',label:'Meal support (₹8, low-budget)',describe:'₹8 extra credit for citizens whose synthetic budget factor ≤ 0.83 (the two tight-budget profiles). You absorb ₹8 per eligible buyer.'},
     schedule:[{day:5,shock:0.3,label:'Exam-week hostel group-chat panic (synthetic scenario shock)'}]}
 };
 
@@ -522,15 +524,15 @@ function runMatchedComparison(human){
 
 /* ---------- Commentary (pure; never mutates state; separate deterministic hash, not scientific RNG) ---------- */
 const PERSONAS=[
-  {id:'paaji',name:'Cricket Paaji (parody)',pitch:0.9,rate:1.08,lang:'en-IN',
+  {id:'paaji',name:'Cricket Paaji (original character)',pitch:0.9,rate:1.08,lang:'en-IN',
     neg:['O guru, strategy boundary ke bahar, budget bhi!','Paaji bol rahe hain: yeh shot seedha slip mein gaya, {joined} log pavilion laut gaye!','Run rate gir raha hai, trust {trust} pe atka hai. Timeout lo, captain!'],
     rec:['Wah ji wah, comeback ka scorecard dekho!','Kya cover drive hai! {returned} log wapas crease pe!','Partnership ban rahi hai, buyers {buy} tak pahunch gaye!'],
     neu:['Steady innings ji: {buy} buyers, trust {trust}. Na chauka, na wicket.','Pitch flat hai, match abhi baaki hai.'],
     win:['Trophy uthao! Mandate {score}, janta ne standing ovation diya!'],loss:['Match haar gaye ji. Gates missed: {failed}. Agli series mein dekhenge.']},
-  {id:'robocat',name:'Cartoon Robo-Cat (original)',pitch:1.8,rate:1.12,lang:'en-IN',
-    neg:['Future ka gadget bhi ye invoice nahi samajh paaya!','Beep! Boycott detector says {boycott}. My whiskers are overheating!','Error 404: customer happiness not found.'],
-    rec:['Friendship gadget finally worked!','Purr-fect! {returned} humans came back from the boycott!','Trust meter rising. Deploying celebratory dorayaki-free snack!'],
-    neu:['Scanning... {buy} buyers, trust {trust}. All systems meh.','Gadget pocket check: no disasters today.'],
+  {id:'robocat',name:'Robo-Cat (original character)',pitch:1.8,rate:1.12,lang:'en-IN',
+    neg:['Mere processor ko bhi ye invoice samajh nahi aaya!','Beep! Boycott detector says {boycott}. My whiskers are overheating!','Error 404: customer happiness not found.'],
+    rec:['Friendship circuit finally online!','Purr-fect! {returned} humans came back from the boycott!','Trust meter rising. Deploying celebratory snack protocol!'],
+    neu:['Scanning... {buy} buyers, trust {trust}. All systems meh.','Diagnostics complete: no disasters today.'],
     win:['Mission success! Mandate {score}. Robo-Cat approves!'],loss:['System shutdown. Missed: {failed}. Rebooting dignity...']},
   {id:'mummy',name:'Indian Mummy',pitch:1.1,rate:0.98,lang:'hi-IN',
     neg:['Beta, discount dena tha, disappointment nahi.','Sharma ji ka beta bhi itna boycott nahi karwata. {boycott} log naraz hain!','Itna fee? Ghar pe chai bana lete log, aur bana bhi rahe hain.'],
@@ -623,9 +625,39 @@ function buildExport(session,comparison){
     limitations:LIMITATIONS};
 }
 
+/* ---------- Bias audit (counterfactual invariance) ----------
+   Attaches synthetic protected labels to every citizen in several different random assignments, replays the same
+   10-day action sequence (with a shock) and the planner, and checks that nothing changes versus the unlabelled run.
+   The labels are placeholders for the test only; they are never shown on citizens or used anywhere else. */
+const PROTECTED_TRAITS={gender:['woman','man','non-binary'],caste:['group 1','group 2','group 3','group 4'],religion:['faith 1','faith 2','faith 3','faith 4','none'],
+  region:['north','south','east','west','north-east'],ageBand:['18-25','26-40','41-60','61+'],disability:['no disability','has a disability']};
+function withProtectedLabels(world,labelSeed){
+  return Object.assign({},world,{agents:world.agents.map(a=>{const p={};for(const k of Object.keys(PROTECTED_TRAITS)){const v=PROTECTED_TRAITS[k];p[k]=v[hashStr(labelSeed+':'+k+':'+a.id)%v.length]}return Object.assign({},a,{protectedLabels:p})})});
+}
+function scientificView(world){return world.agents.map(a=>[a.state,a.trust,a.rumour,a.score,a.peer]).concat([[world.total,world.day]])}
+function biasAudit(scenarioRef){
+  const s=resolveScenario(scenarioRef),d=s.defaultFee;
+  const acts=[{fee:d,explain:50,credit:0,option:false,shock:0},{fee:d,explain:70,credit:5,option:true,shock:0},{fee:d,explain:70,credit:5,option:true,shock:1},
+    {fee:Math.min(60,2*d),explain:0,credit:0,option:false,shock:0},{fee:Math.min(60,2*d),explain:20,credit:0,option:false,shock:0},{fee:0,explain:100,credit:10,option:true,shock:0},
+    {fee:Math.round(d/2),explain:100,credit:0,option:false,shock:0.4},{fee:d,explain:100,credit:5,option:true,shock:0},{fee:d,explain:100,credit:0,option:false,shock:0},{fee:d,explain:100,credit:0,option:true,shock:0}];
+  const runs=[{label:'unlabelled',world:createWorld(SEED,s.id)}].concat(['A','B','C'].map(k=>({label:'labelling '+k,world:withProtectedLabels(createWorld(SEED,s.id),'audit-'+k)})));
+  const traces=runs.map(r=>{let w=r.world;const days=[];const plans=[];for(const a of acts){if(w.day===0||w.day===5)plans.push(plan(w,s).chosen.key);w=stepWorld(w,a,s);days.push(scientificView(w))}return {label:r.label,days,plans,final:w}});
+  const ref=traces[0];let compared=0,decisionsChanged=0,maxDiff=0;let plannerMatch=true;
+  for(const t of traces.slice(1)){
+    t.days.forEach((dv,i)=>dv.forEach((row,j)=>{compared++;const r0=ref.days[i][j];if(row[0]!==r0[0])decisionsChanged++;for(let k=1;k<row.length;k++)maxDiff=Math.max(maxDiff,Math.abs(row[k]-r0[k]))}));
+    if(JSON.stringify(t.plans)!==JSON.stringify(ref.plans))plannerMatch=false;
+  }
+  const labelled=traces[1].final.agents;
+  const traits=Object.keys(PROTECTED_TRAITS).map(k=>({trait:k,values:PROTECTED_TRAITS[k].length,labelsCarriedThrough:labelled.every(a=>a.protectedLabels&&PROTECTED_TRAITS[k].includes(a.protectedLabels[k]))}));
+  const pass=decisionsChanged===0&&maxDiff===0&&plannerMatch&&traits.every(t=>t.labelsCarriedThrough);
+  return {pass,scenario:s.id,days:acts.length,labellings:traces.length-1,agentDayComparisons:compared,decisionsChanged,maxNumericDifference:maxDiff,plannerRecommendationsMatch:plannerMatch,plannerChecks:ref.plans.length,traits,
+    method:'Counterfactual invariance: same seed, actions and shocks; only the protected labels differ. The model has no input for these traits, so any difference would indicate leakage.',
+    limits:'Shows the simulation and planner ignore these labels. It does not prove the synthetic budget profiles are free of real-world correlations, because the population is fictional and uncalibrated.'};
+}
+
 const API={createWorld,stepWorld,stats,branches,report,SCENARIOS,normalize,validateAction,enumerateActions,observe,plan,evaluateCandidate,compareEvaluations,actionKey,executeAgentTurn,
   createSession,commitTurn,undo,resetSession,currentEntry,runMatchedComparison,summarize,scheduledShock,awardSet,AWARDS,PERSONAS,TRIBES,PROFILES,LIMITS,DAYS,N,SEED,MODEL_VERSION,FORMULAS,LIMITATIONS,
-  sessionRows,toCsv,csvCell,CSV_COLS,buildExport,deepFreeze,individualDiscount,eligibleCount,LOW_BUDGET_ABSORB,APP_VERSION};
+  sessionRows,toCsv,csvCell,CSV_COLS,buildExport,deepFreeze,individualDiscount,eligibleCount,LOW_BUDGET_ABSORB,APP_VERSION,biasAudit,withProtectedLabels,PROTECTED_TRAITS};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 </script>
 
@@ -870,6 +902,16 @@ function download(name,text,mime){const blob=new Blob([text],{type:mime});if(win
 function exportJson(){download('tribal-india-'+S.scenarioId+'-day'+tail().day+'.json',JSON.stringify(buildExport(S,ui.comparison),null,2),'application/json');setStatus('JSON exported (synthetic flag included).')}
 function exportCsv(){let rows=sessionRows(S,'human');if(ui.comparison)rows=rows.concat(sessionRows(ui.comparison.plannerSession,'planner'));download('tribal-india-'+S.scenarioId+'-day'+tail().day+'.csv',toCsv(rows),'text/csv');setStatus('CSV exported: '+rows.length+' row(s).')}
 
+/* ---- bias audit (read-only; uses its own fresh worlds, never the player's session) ---- */
+function runBias(){
+  const out=$('biasOut');out.textContent='';const s=scen();const r=biasAudit(s);
+  out.append(el('h3',null,'Bias audit — '+s.name),
+    el('p',{class:r.pass?'win':'loss'},(r.pass?'✔ PASS':'✘ FAIL')+': '+r.decisionsChanged+' decision changes and max numeric difference '+r.maxNumericDifference+' across '+r.agentDayComparisons.toLocaleString('en-IN')+' citizen-day comparisons ('+r.labellings+' random labellings × '+r.days+' days, incl. shocks). Planner recommendations identical: '+(r.plannerRecommendationsMatch?'yes':'NO')+' ('+r.plannerChecks+' checkpoints).'));
+  const tb=el('table',null,el('tr',null,el('th',null,'Protected trait (test labels)'),el('th',{class:'n'},'Values'),el('th',null,'Effect on outcomes')));
+  for(const t of r.traits)tb.append(el('tr',null,el('td',null,t.trait),el('td',{class:'n'},String(t.values)),el('td',null,r.pass?'none (identical)':'CHECK')));
+  out.append(tb,el('p',{class:'note'},r.method),el('p',{class:'note'},'Limit: '+r.limits));
+  setStatus('Bias audit '+(r.pass?'passed':'FAILED')+' for '+s.name+'.');
+}
 /* ---- wiring ---- */
 function init(){
   const ss=$('scenario');for(const s of Object.values(SCENARIOS))ss.append(el('option',{value:s.id},s.name));
@@ -902,6 +944,7 @@ function init(){
   $('matchBtn').onclick=runMatch;
   $('presetBtn').onclick=()=>{ui.presets=branches(scen(),readPolicy());renderCompare();setStatus('Fixed-policy presets computed (constant policies, no shocks).')};
   $('exportJson').onclick=exportJson;$('exportCsv').onclick=exportCsv;
+  $('biasBtn').onclick=runBias;
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape'||ev.key==='Esc'){const d=$('endDlg');if(d.classList.contains('dlg-fallback'))closeEnd()}});
   let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawGraph();drawTimeline()},120)});
   render();

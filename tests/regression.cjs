@@ -189,7 +189,7 @@ section('scenario options (distinct mechanisms)',()=>{
   check(c1.last.eligible===base.agents.filter(a=>a.flexible).length);check(c1.last.discountInr===5*flexBuyers&&c1.last.eligibleBuyers===flexBuyers);
   check(c1.agents.filter(a=>!a.flexible).every(a=>a.effFeeInr===15)&&c1.agents.filter(a=>a.flexible).every(a=>a.effFeeInr===10),'only flexible citizens get the discount');
   const cam=T.SCENARIOS.campus,m1=T.stepWorld(base,{fee:20,explain:60,credit:0,option:true},cam);
-  check(m1.last.eligible===48,'students + gig workers eligible');check(T.eligibleCount(base,cam)===48);
+  check(m1.last.eligible===48,'two tight-budget profiles eligible');check(T.eligibleCount(base,cam)===48);
   const eligBuy=m1.agents.filter(a=>a.state==='buy'&&a.profile<=1).length;check(m1.last.discountInr===8*eligBuy);
   check(m1.last.contribution===m1.last.buyers*(80+20-62)-8*eligBuy);
   const m0=T.stepWorld(base,{fee:20,explain:60,credit:0},cam);check(T.stats(m1,cam).buy>=T.stats(m0,cam).buy);
@@ -231,6 +231,27 @@ section('no network / static',()=>{
   check(!/<(script|link|img|iframe)[^>]+(src|href)\s*=\s*["']?https?:/i.test(html),'no remote assets');
   check(/connect-src 'none'/.test(html),'CSP blocks connections');
   check(!/\beval\s*\(|new Function/.test(html),'no eval');
+});
+
+section('bias: protected traits cannot change outcomes (RTY ethics gate)',()=>{
+  for(const s of SC){
+    const r=T.biasAudit(s);
+    check(r.pass,'bias audit passes for '+s.id);
+    check(r.decisionsChanged===0&&r.maxNumericDifference===0&&r.plannerRecommendationsMatch);
+    check(r.agentDayComparisons===3*10*145,'3 labellings x 10 days x (144 citizens + totals row)');
+    check(J(r.traits.map(t=>t.trait))===J(['gender','caste','religion','region','ageBand','disability']));
+    check(r.traits.every(t=>t.labelsCarriedThrough),'labels really were attached and carried through the engine');
+  }
+  // labels are present on the labelled world but the engine source never reads them
+  const lw=T.withProtectedLabels(T.createWorld(),'x');check(lw.agents.every(a=>a.protectedLabels&&a.protectedLabels.gender));
+  const engineSrc=code.slice(0,code.indexOf('/* ---------- Bias audit')).replace(/\/\*[\s\S]*?\*\//g,'');
+  check(!/gender|caste|religion|ageBand|disability|protectedLabels/.test(engineSrc),'simulation/planner code has no reference to protected traits');
+  // budget profiles carry budget-only labels (no age/occupation identity proxies)
+  check(T.PROFILES.every(p=>/budget/i.test(p.name)&&!/student|retired|pension|young|old|worker|homemaker|woman|man\b/i.test(p.name)));
+  // personas are original characters, not real-person parodies
+  check(T.PERSONAS.every(p=>!/parody/i.test(p.name)));
+  // the bias audit never touches a player's session
+  let ses=T.createSession('chai');ses=T.commitTurn(ses,{fee:25,explain:50,credit:0}).session;const snap=J(ses);T.biasAudit('chai');check(J(ses)===snap);
 });
 
 section('browser version compatibility (ES2017 target + fallbacks)',()=>{

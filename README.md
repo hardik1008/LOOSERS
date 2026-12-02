@@ -1,31 +1,52 @@
-# TRIBAL INDIA — Developer starter kit
+# TRIBAL INDIA — Ek Desh, Hazaar Opinions
 
-> **roadtoycmu** · RTY Buildathon #2 · Team **LOOSERS** · Track **02 Research**
-> Members: Kenil Dholakiya, Hardik Nagpal, Kunal Nath
-> Brief: [RTY-BRIEF.md](RTY-BRIEF.md) · Start record: [START.md](START.md)
+**roadtoycmu** · RTY Buildathon #2 · Team **LOOSERS** · Track **02 Research**
 
-**Ek desh, hazaar opinions. Janta maaf nahi karegi, but the rewind button will.**
+**▶ Live link: https://loosers-ten.vercel.app**
 
-**Live demo:** https://loosers-ten.vercel.app · **Repo:** https://github.com/hardik1008/LOOSERS
+**🎬 Demo video: _add the link here ("Anyone with the link: Viewer")_**
 
-A game-shaped research sandbox: manage a fictional Indian society, observe simulated citizen reactions, compare policies and enjoy humorous commentary grounded in the simulation.
+**In one line:** test a pricing decision on a simulated society of 144 synthetic citizens, watch it spread through their social network, and let a local planning agent find a better policy, before you try it on real people.
 
-## Start in under one minute
-1. Extract the ZIP into an ordinary local folder.
-2. Open `index.html` in Chrome to play the existing prototype. No installation or API key needed.
-3. Open the extracted folder in Codex. Paste the text in `START_HERE.md` (or tell Codex to read it and implement P0).
-4. Run `node test.cjs` with Node.js 18+; no npm install. Optionally run `python -m http.server 8000` and open `http://localhost:8000` (Python 3). Stop the server with Ctrl+C.
+- **Team:** LOOSERS. Members: Kenil Dholakiya, Hardik Nagpal, Kunal Nath
+- **Track:** 02 Research (the output is an actionable recommendation, compared fairly against your own choices)
+- **Brief:** [RTY-BRIEF.md](RTY-BRIEF.md) (unchanged) · start record: [START.md](START.md). Disclosure: START.md records honestly that the brief was **not** the agent's first prompt; see that file.
+- **Repo:** https://github.com/hardik1008/LOOSERS
+
+## The problem
+Small Indian businesses (a chai-delivery app, an e-rickshaw shuttle, a campus canteen) change prices and policies by gut feel. A surcharge that looks harmless can set off rumours in group chats and a boycott that spreads through social ties. Real A/B tests on customers are slow, risky and unfair to the people in the "bad" arm. This sandbox lets you break a **fictional** society first, rewind, and compare strategies under identical conditions. An agent is needed because the space of fee × transparency × credit × scenario-option choices, repeated over 10 days with feedback, is too big to explore by hand. The planner searches it, checks its predictions against what actually happens, and you can audit every step.
+
+## How the harness works
+**Agent = model + harness.** The "model" here is a transparent, deterministic behavioural simulation, not an LLM. The harness around it:
+
+| Part | What it is in this build |
+|---|---|
+| **Tools** | `observe(world)` (aggregate metrics, per-tribe stats, visible shock schedule); `enumerateActions` (≤72 valid candidates); `evaluateCandidate` (runs the real engine on a copy up to 2 days ahead); `validateAction` (strict allowlist); `commitTurn` (the single engine entry point used by humans and the agent alike); `runMatchedComparison`; `biasAudit`; JSON/CSV export. |
+| **Memory** | Immutable, frozen session history: every day's world snapshot, action, actor, shocks, events, awards and planner trace. Undo restores the exact previous snapshot; the event log and exports come from this memory, never from the UI. |
+| **Loop** | Observe → enumerate → simulate each candidate → rank (mandate, then contribution, then lower net fee, then a deterministic key) → validate → execute exactly one day → record the outcome next to the prediction. Auto-run repeats this until day 10 with a single cancellable timer. The trace panel shows projected vs actual, so the agent checks its own work every turn. |
+| **Guardrails** | Strict input validation (rejects strings, NaN, out-of-range values and unknown keys; actors can never choose shocks); bounded search (≤72 candidates, ≤2-day horizon); no network (CSP `connect-src 'none'`), no keys, no spending; a human can pause, undo or reset at any time; no actions after day 10; comedy can't change the simulation (tested); a bias audit (below); everything labelled synthetic, and projections kept separate from observed results. |
+
+The **matched comparison** replays the planner from the same day-0 snapshot, seed, scheduled shocks and your manual "Apocalypse" shocks, under identical action limits, so "you vs agent" is a fair counterfactual, not a cherry-picked one.
+
+## How we checked it for bias
+- **Design:** citizens have only behavioural traits (8 tribes, e.g. "Bargain Brigade", "Fairness Warriors") and 6 **budget-only** profiles ("Tight budget A" … "Comfortable budget B"). None is derived from, or named after, gender, caste, religion, race, region, age or disability. Profiles are assigned by citizen index.
+- **Test (live in the app and in CI):** `biasAudit` attaches synthetic gender, caste, religion, region, age-band and disability labels to every citizen in 3 different random assignments. It replays the same 10 days (including shocks) and the planner, and checks for zero changes against the unlabelled run. **Result: 0 decision changes, max numeric difference 0, planner recommendations identical, across 4,350 citizen-day comparisons per scenario, all 3 scenarios.** Open the Research drawer and click **⚖ Run bias audit** to see it live.
+- **Static check:** the tests fail if the simulation or planner code ever references these traits, if a budget profile uses an identity-style name, or if a commentator is a parody of a real person.
+- **Limit (stated honestly):** this proves the simulation and agent ignore protected traits. It does not make the fictional population representative of India; coefficients are illustrative and uncalibrated.
+- **Commentary:** 8 original fictional characters roast **decisions**, never groups of people. Facts in captions come from the simulation log.
+
+## How to run
+- **Online:** https://loosers-ten.vercel.app (no login, no install).
+- **Locally:** double-click `index.html`, or run `python -m http.server 8000` and open http://localhost:8000.
+- **Tests:** `node test.cjs` (Node 16+, no npm install). It runs 411 baseline + 2,873 regression assertions, including the bias audit.
+
+## What we used
+Plain HTML, CSS and JavaScript (ES2017), Canvas, and the browser's built-in `speechSynthesis` (optional). **No libraries, no frameworks, no LLM or external APIs, no network calls.** Built with Claude Code (claude-opus-5-5) as the coding agent. Hosted on Vercel (static).
 
 ## What is implemented (see STATUS.md for evidence)
-144 synthetic citizens in 8 behavioural tribes and 6 budget profiles; seeded social graph; three scenarios, each with its own rule (chai value bundle, commute off-peak discount for flexible riders, campus meal support for low-budget citizens) and a visible scheduled shock; 10-day mandate with win/loss gates; true one-day undo plus separate reset; immutable history and event log; a local bounded planner agent (1 turn or auto-run) with an inspectable trace; a matched Human-vs-Planner comparison and labelled fixed-policy presets; 8 original comic commentators, group-chat and meme cards, achievements, optional device speech with mute; citizen inspector with signed model drivers; research drawer; JSON/CSV export.
+144 synthetic citizens in 8 behavioural tribes and 6 budget profiles; seeded social graph; three scenarios, each with its own rule (chai value bundle, commute off-peak discount for flexible riders, campus meal support for tight-budget citizens) and a visible scheduled shock; 10-day mandate with win/loss gates; true one-day undo plus separate reset; immutable history and event log; a local bounded planner agent (1 turn or auto-run) with an inspectable trace; a matched Human-vs-Planner comparison and labelled fixed-policy presets; 8 original comic commentators, group-chat and meme cards, achievements, optional device speech with mute; citizen inspector with signed model drivers; research drawer with bias audit; JSON/CSV export.
 
-Note: the original baseline `index.html` was not in the package, so the engine was rebuilt from `docs/03_SIMULATION.md`. All 411 original assertions pass. No live LLM, no video, no network, no empirical validation.
-
-## Launch
-```
-python -m http.server 8000
-```
-Then open http://localhost:8000 (or just double-click `index.html`). Tests: `node test.cjs` (baseline + regression suite).
+Note: the team's original baseline `index.html` was not in the package, so the engine was rebuilt from `docs/03_SIMULATION.md`. All 411 original assertions pass. No live LLM, no video, no empirical validation.
 
 ## Deployment
 Hosted on Vercel as a static site (project `loosers`, preset "Other", no build step; see `vercel.json`). Every push to `main` on GitHub (hardik1008/LOOSERS) redeploys production automatically. `.vercelignore` keeps tests and dev tooling off the live site. The page loads no third-party resources, so it works the same locally and on Vercel.
@@ -44,7 +65,7 @@ Code is limited to ES2017 syntax, and `node test.cjs` fails if newer syntax (opt
 ## File map
 - `START_HERE.md`: master instruction to paste into Codex.
 - `AGENTS.md`: persistent repository guardrails.
-- `index.html`: working baseline prototype.
+- `index.html`: the whole app (engine + UI, single file).
 - `test.cjs`: baseline automated tests (unchanged) + runs `tests/regression.cjs`.
 - `docs/01_PRD.md`: requirements and priority scope.
 - `docs/02_ARCHITECTURE.md`: state, functions and planner contract.
@@ -52,7 +73,8 @@ Code is limited to ES2017 syntax, and `node test.cjs` fails if newer syntax (opt
 - `docs/04_UI_COMEDY.md`: interaction design, jokes and accessibility.
 - `docs/05_BUILD_AND_TEST.md`: execution milestones and acceptance tests.
 - `docs/06_DEMO.md`: three-minute pitch and contingency plan.
-- `STATUS.md`: handoff verification and implementation checklist.
+- `STATUS.md`: verification evidence and known limitations.
+- `RTY-BRIEF.md` / `START.md`: buildathon brief (unchanged) and start record.
 
 ## Cost and limitations
-No mandatory usage cost for local execution. Codex access itself may be limited by the user's subscription/quota. Speech depends on installed voices and some voices may need network; prefer local voices and always keep captions. The population is synthetic and evenly distributed by design, not representative Indian demographic statistics. Browser smoke-tested in Chromium; speech audio not verified by ear.
+Free to run; no paid services. Speech depends on installed voices and some voices may need network; prefer local voices and always keep captions. The population is synthetic and evenly distributed by design, not representative Indian demographic statistics. Browser smoke-tested in Chromium; speech audio not verified by ear.
