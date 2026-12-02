@@ -40,3 +40,11 @@ The supplied package contained the docs and `test.cjs` but **not the baseline `i
 - Synthetic, uncalibrated model; the default policy (₹25 fee, 50% transparency) collapses demand on day 1 because of the documented coefficients. That's the model, not a bug, and it makes a good demo hook. Full transparency wins easily, and the planner reaches mandate 100 in all three scenarios.
 - The planner's 2-day lookahead does not foresee manual Apocalypse cards (the same is true for the human).
 - A live LLM, video, courtroom and negotiation (P1) are not implemented. Track acceptance by the organisers is unconfirmed.
+
+## Motion graphics layer (2 Dec 2026, commit after 36149a3)
+- Implemented per TRIBAL_INDIA_MOTION_GRAPHICS_PROMPT.md; details and measurements are in MOTION_DESIGN.md.
+- Verified in the built-in Chromium at http://localhost:8000. The intro plays and can be skipped. A day-1 fee of ₹50 with 0% explanation triggered PAISA VASOOL REVOLUTION from real data (18/18 boycotting). Undo shows the rewind effect. Compare opens the arena with the real comparison numbers. A planner auto-run to day 10 shows JANTA KA COURT with the real gates, then the end report.
+- Measured: 107–120 fps (120 Hz display), 0.65–0.7 ms JS draw per frame (p95 ≤ 0.9 ms) at 1280×800 in High, Balanced and Low.
+- Tests: 411 baseline + 2,914 regression (39 new motion-safety checks) + 29 API, all passing.
+- Not verified: sound by ear, Safari/Firefox rendering of the motion layer, low-end devices.
+- Backend (api/, supabase/, tests/api.cjs) was added by a separate session and pushed at the user's request. The survey stores data only once SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set in Vercel.
