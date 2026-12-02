@@ -227,9 +227,11 @@ section('export',()=>{
 });
 
 section('no network / static',()=>{
-  check(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon|import\s*\(/.test(html),'no network APIs');
+  check(!/XMLHttpRequest|WebSocket|navigator\.sendBeacon|import\s*\(/.test(html),'no other network APIs');
+  check((html.match(/fetch\(([^,)]+)/g)||[]).every(f=>/fetch\((path|'\/api\/)/.test(f)),'fetch only targets same-origin /api');
+  check(!/fetch\(/.test(code),'engine script never fetches');
   check(!/<(script|link|img|iframe)[^>]+(src|href)\s*=\s*["']?https?:/i.test(html),'no remote assets');
-  check(/connect-src 'none'/.test(html),'CSP blocks connections');
+  check(/connect-src 'self'/.test(html)&&!/connect-src[^;"]*https?:/.test(html),'CSP allows only same-origin backend');
   check(!/\beval\s*\(|new Function/.test(html),'no eval');
 });
 
@@ -279,6 +281,28 @@ section('browser version compatibility (ES2017 target + fallbacks)',()=>{
   check(/<meta name="viewport"/.test(html)&&/<meta charset="utf-8">/.test(html));
   check(typeof T.APP_VERSION==='string'&&/^\d+\.\d+\.\d+$/.test(T.APP_VERSION));
   const ex=T.buildExport(T.createSession('chai'),null);check(ex.appVersion===T.APP_VERSION&&ex.schemaVersion===1,'exports stamped with app + schema version');
+});
+
+section('motion layer cannot change simulation state',()=>{
+  const blocks=[];html.replace(/<script>([\s\S]*?)<\/script>/g,(m,b)=>{blocks.push(b);return m});
+  const engine=blocks[0],motion=blocks.find(b=>b.indexOf('Motion layer (presentation only)')>=0);
+  check(!!motion,'motion script present');
+  const code=motion.replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const bad of ['commitTurn','executeAgentTurn','undo(','resetSession','stepWorld','createSession','createWorld','runMatchedComparison(','biasAudit(','setPolicy('])check(code.indexOf(bad)<0,'motion layer must not call '+bad);
+  check(!/\.world\.[A-Za-z]+\s*=[^=]/.test(code)&&!/\.(trust|rumour|total|history|agents)\s*=[^=]/.test(code)&&!/history\.(push|pop|splice)/.test(code),'motion layer never assigns simulation fields');
+  check(engine.indexOf('TIMotion')<0&&engine.indexOf("'ti:")<0,'engine has no dependency on the motion layer');
+  for(const bad of ['eval(','new Function','innerHTML','fetch(','XMLHttpRequest','WebSocket','import('])check(code.indexOf(bad)<0,'motion layer avoids '+bad);
+  check((code.match(/requestAnimationFrame\(/g)||[]).length===1,'single requestAnimationFrame loop');
+  check(/function hardReset\(\)\{[^}]*clearTimers\(\);stopAudio\(\)/.test(code)&&/ti:reset',function\(\)\{hardReset\(\)/.test(code),'restart cancels pending animation and audio');
+  check(/low:\{dpr:1,parts:0,pulses:0,cine:false/.test(code),'low graphics mode: no particles, pulses or cinematics');
+  check(/visibilitychange/.test(code)&&/document\.hidden/.test(code),'rendering pauses when the page is hidden');
+  check(/Math\.min\(M\(\)\.dpr,window\.devicePixelRatio/.test(code),'device-pixel-ratio is capped');
+  check(/prefers-reduced-motion/.test(code),'reduced-motion preference respected');
+  const ui=blocks[1];check(/loadPolicy:function\(p\)\{const v=validateAction\(p,scen\(\)\);if\(!v\.ok\)return false;setPolicy\(v\.action\)/.test(ui),'negotiation preset goes through validateAction and only fills the controls');
+  // tribe demand presets are valid actions in every scenario
+  const T2=require('vm');void T2;
+  for(const id of Object.keys(T.SCENARIOS)){const s=T.SCENARIOS[id],d=Math.round(s.defaultFee/2);
+    for(const a of [{fee:d,explain:70,credit:10,option:false},{fee:s.defaultFee,explain:100,credit:0,option:false},{fee:d,explain:100,credit:5,option:false},{fee:s.defaultFee,explain:50,credit:5,option:!!s.option}])check(T.validateAction(a,s).ok,'tribe demand preset valid in '+id);}
 });
 
 console.log(checks+' regression assertions passed ('+sections.join('; ')+')');

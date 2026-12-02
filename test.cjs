@@ -3,3 +3,4 @@ for(let s of Object.values(SCENARIOS)){let bad={fee:60,explain:0,credit:0,shock:
 
 // P0 regression suite (added; baseline assertions above are unchanged)
 require('./tests/regression.cjs')
+require('./tests/api.cjs')

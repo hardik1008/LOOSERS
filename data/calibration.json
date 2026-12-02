@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "source": "bundled",
+  "dataVersion": "bundled-placeholder-1",
+  "note": "Bundled fallback used when /api/calibration is unreachable. Values are null until refreshed from the World Bank API; the game never depends on them.",
+  "country": "IND",
+  "indicators": {
+    "inflation_cpi_pct": { "id": "FP.CPI.TOTL.ZG", "label": "Inflation, consumer prices (annual %)", "value": null, "year": null },
+    "urban_population_pct": { "id": "SP.URB.TOTL.IN.ZS", "label": "Urban population (% of total)", "value": null, "year": null },
+    "gdp_per_capita_usd": { "id": "NY.GDP.PCAP.CD", "label": "GDP per capita (current US$)", "value": null, "year": null },
+    "mobile_subscriptions_per_100": { "id": "IT.CEL.SETS.P2", "label": "Mobile cellular subscriptions (per 100 people)", "value": null, "year": null }
+  },
+  "attribution": "World Bank Open Data (CC BY 4.0), https://data.worldbank.org"
+}
