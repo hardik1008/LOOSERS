@@ -6,6 +6,12 @@
 
 **🎬 Demo video: _add the link here ("Anyone with the link: Viewer")_**
 
+> **📝 Note: we will be using Ollama (a free, local LLM) for the commentary.** The app can send each simulated day's facts to Ollama running on the same computer (`http://127.0.0.1:11434`, model `llama3.2` by default). Ollama writes funny Hinglish commentary and the citizens' reactions, which are spoken aloud and shown as speech bubbles on the city map.
+> - **Setup:** install Ollama from ollama.com, then run `ollama pull llama3.2` and `ollama serve`. Start the app locally with `python -m http.server 8000`, open http://localhost:8000, and in the Newsroom set **Writer → Ollama local LLM**.
+> - **What the LLM does and doesn't do:** Ollama only writes the jokes. The simulation, the planner agent, the scores and the bias audit are deterministic code; the LLM's text never goes back into them. Numbers in the commentary come from the simulation log.
+> - **Guardrails:** replies must be valid JSON, are length-capped and are shown as text only. A reply that mentions protected traits (gender, caste, religion, region, age, disability) or real people is rejected. If Ollama is off, slow or unsafe, the app switches automatically to the built-in offline jokes. No cloud LLM, no API key, no cost.
+> - **Status:** the Ollama path is built, and its fallback is tested. It was not run against a live Ollama model on the build machine, where Ollama wasn't installed. The built-in jokes work everywhere, including the live link.
+
 **In one line:** test a pricing decision on a simulated society of 144 synthetic citizens, watch it spread through their social network, and let a local planning agent find a better policy, before you try it on real people.
 
 - **Team:** LOOSERS. Members: Kenil Dholakiya, Hardik Nagpal, Kunal Nath
