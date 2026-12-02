@@ -191,7 +191,8 @@ canvas#world{width:100%;display:block;cursor:pointer;touch-action:manipulation}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,158,67,.6)}50%{box-shadow:0 0 0 14px rgba(255,158,67,0)}}
 @media (prefers-reduced-motion:reduce){.cine-lines,.cine-mascot,.in-play{animation:none!important}.mg-in,#feed li.mg-in,.kpi .v.mg-pop{animation:none}}
 @media (max-width:640px){.ar-top{flex-direction:column}.in-title{font-size:40px}.ar-vs{font-size:48px}}
-.cmt-box{margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:10px}.cmt-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.cmt-out .cmt-c{font-weight:700;color:#ffe9c9}.cmt-r{margin:4px 0;padding-left:16px}.cmt-r li{margin:2px 0}
+main.grid>*{min-width:0}.news select,.news input[type=text],#persona,#voice{max-width:100%}#persona{width:100%}.cmt-box,.cmt-out,.coach{overflow-wrap:anywhere;word-break:break-word}.cmt-r{padding-left:18px}
+.cmt-box{margin-top:10px;padding:10px;border:1px solid #3a4a5e;border-radius:12px;background:#17202b}.cmt-box>label.chk{font-weight:700}.cmt-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cmt-row label{display:flex;align-items:center;gap:6px;flex:1 1 180px}.cmt-row label[hidden]{display:none}.cmt-row select,.cmt-row input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px}.cmt-out{margin:6px 0;padding:8px;border-radius:10px;background:#1f2936;min-height:20px}.cmt-out:empty{display:none}.cmt-box .note{font-size:12px;margin:4px 0 0}.coach{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border-radius:12px;background:linear-gradient(90deg,#2a2216,#1a2230);border:1px solid #5a4a2f}.coach-m{flex:1 1 100%;font-weight:700;color:#ffd29a}.coach-s{font-size:12px;padding:5px 9px}.coach-s.on{background:var(--saffron);color:#111;border-color:var(--saffron);font-weight:800;animation:glow 1.8s ease-in-out infinite}.coach-s.done{opacity:.6}.cmt-out .cmt-c{font-weight:700;color:#ffe9c9}.cmt-r{margin:4px 0;padding-left:16px}.cmt-r li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -1162,7 +1163,8 @@ const SFX={
   cricket:function(){noise(0.6,0.1,0,1500);[784,988,1175].forEach(function(f,i){tone(f,0.18,'square',0.05,0.1+i*0.1)})},
   whoosh:function(){noise(0.35,0.09,0,1200)},
   intro:function(){[262,330,392,523].forEach(function(f,i){tone(f,0.9,'triangle',0.07,i*0.09)});noise(0.5,0.05,0,2500)},
-  tribe:function(t){const f=TRIBE_STYLE[t].f;tone(f,0.16,'triangle',0.1);tone(f*1.5,0.22,'triangle',0.08,0.12)}
+  tribe:function(t){const f=TRIBE_STYLE[t].f;tone(f,0.16,'triangle',0.1);tone(f*1.5,0.22,'triangle',0.08,0.12)},
+  rimshot:function(){noise(0.08,0.25,0,1800);tone(200,0.08,'triangle',0.1);noise(0.08,0.25,0.16,1800);tone(180,0.08,'triangle',0.1,0.16);noise(0.6,0.12,0.34,6000)}
 };
 
 /* ---------- Canvas, sizing and cached static layer ---------- */
@@ -1580,7 +1582,7 @@ resize();syncAnim(false);setView(true);
 let seen=false;try{seen=sessionStorage.getItem('ti_intro_seen')==='1'}catch(e){}
 if(seen){intro.hidden=true}else startIntro();
 schedule();
-window.TIMotion={beforeEnd:beforeEnd,perf:function(){return {fps:perf.fps,avgMs:perf.avg,p95Ms:perf.p95,mode:mode,dpr:DPR,particles:parts.length,pulses:pulses.length}},setMode:function(m){if(MODES[m]){gm.value=m;gm.onchange()}},reset:hardReset,react:function(list){(list||[]).slice(0,4).forEach(function(x){if(x&&typeof x.i==='number'&&typeof x.text==='string')bubble(x.i,x.text.slice(0,60),4.5)})}};
+window.TIMotion={beforeEnd:beforeEnd,perf:function(){return {fps:perf.fps,avgMs:perf.avg,p95Ms:perf.p95,mode:mode,dpr:DPR,particles:parts.length,pulses:pulses.length}},setMode:function(m){if(MODES[m]){gm.value=m;gm.onchange()}},reset:hardReset,sfx:function(n){if(typeof n==='string'&&SFX.hasOwnProperty(n)&&n!=='tribe')SFX[n]()},react:function(list){(list||[]).slice(0,4).forEach(function(x){if(x&&typeof x.i==='number'&&typeof x.text==='string')bubble(x.i,x.text.slice(0,60),4.5)})}};
 })();
 </script>
 
@@ -1597,12 +1599,13 @@ const TI=window.TI,$=id=>document.getElementById(id);
 const OLLAMA_URL='http://127.0.0.1:11434/api/generate';
 const NICK=['Paisa Vasool Party','Roz Ka Customer Club','WhatsApp University','Hisaab Kitaab Committee','Monthly Budget Mandal','Reel Life Brigade','Aalsi Express','Nyay Sena'];
 const LINES={
-  joined:['Boycott! Itna surcharge? Main toh ghar ki chai piyunga.','Group mein forward kar diya: BOYCOTT karo!','Hisaab nahi diya, toh hum bhi nahi denge.'],
-  stopped:['Thoda ruk ke dekhte hain… mehenga lag raha hai.','Aaj nahi bhai, mahine ka end hai.','Hmm. Kal sochenge.'],
-  started:['Chalo, aaj toh paisa vasool lag raha hai!','Order placed! Credit mil gaya, mood ban gaya.','Explanation samajh aaya, le lete hain.'],
-  returned:['Gussa khatam, chai shuru. Wapas aa gaye!','Theek hai, iss baar maaf kiya.','Redemption arc mein hum bhi hain!'],
-  same:['Same to same. Kuch nahi badla.','Hum toh dekh rahe hain, popcorn ke saath.']
+  joined:['Abe, itna surcharge? Kya kar raha hai bhai? Main toh chala ghar!','Group mein daal diya: BOYCOTT karo sab log!','Kaisa hai be ye rate? Hisaab do, warna bye bye!'],
+  stopped:['Kaisa hai be ye daam? Kal dekhenge, aaj nahi.','Mahine ka end hai yaar, wallet ro raha hai.','Hmm… soch raha hoon. Matlab nahi le raha.'],
+  started:['Arre waah, paisa vasool! Order kar diya, bhai!','Credit mila? Chalo party, chai pe chai!','Samajh aa gaya bhai, le lete hain. Khush?'],
+  returned:['Theek hai bhai, iss baar maaf kiya. Wapas aa gaye!','Gussa khatam, chai shuru! Kya kar raha hai, hug de!','Redemption arc mein main bhi hero hoon!'],
+  same:['Hum toh popcorn le ke baithe hain, chalne do.','Kuch nahi badla. Chill maar, bhai.']
 };
+const GREET=['Arre kaisa hai be?','Kya kar raha hai bhai?','Oye hoye, suno suno!','Abe yaar, dekh kya hua!','Namaste ji, kya scene hai?','Bhai sahab, popcorn nikaalo!'];
 /* Words that must never appear in generated jokes (protected traits, real-person parody). */
 const BLOCK=/\b(caste|religion|hindu|muslim|christian|sikh|jain|dalit|brahmin|gender|women|woman|girls?|men\b|disab|handicap|old people|bihari|madrasi|punjabi|gujarati|bengali|marathi|north[- ]?east|race|racist|sidhu|kapil|samay|raina|modi|rahul|kejriwal|srk|salman|amitabh)/i;
 
@@ -1619,7 +1622,7 @@ const out=el('div',{id:'liveCmtOut',class:'cmt-out','aria-live':'polite'});
 const note=el('p',{class:'note'},'Commentators are original fictional characters (pick one above). Jokes are fiction; numbers come from the simulation log. Ollama needs `ollama serve` running locally; if it is unavailable the built-in lines are used.');
 box.appendChild(lv);box.appendChild(row);box.appendChild(out);box.appendChild(note);
 if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor.nextSibling);
-model.disabled=true;eng.onchange=function(){model.disabled=eng.value!=='ollama'};
+l2.hidden=true;eng.onchange=function(){l2.hidden=eng.value!=='ollama';if(!l2.hidden)model.focus()};
 
 function pick(arr,seed){return arr[Math.abs(seed)%arr.length]}
 function clean(s,max){if(typeof s!=='string')return null;s=s.replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim();if(!s||BLOCK.test(s))return null;return s.length>max?s.slice(0,max-1)+'…':s}
@@ -1642,13 +1645,13 @@ function collect(){
     people:people,persona:pr.name,headline:($('headline')||{}).textContent||'',caption:($('caption')||{}).textContent||''};
 }
 function builtin(f){
-  return {commentary:(f.caption||f.headline||'Day '+f.day+' done.'),
+  return {commentary:pick(GREET,f.day*7+f.buy[1])+' '+(f.caption||f.headline||'Day '+f.day+' done.'),
     reactions:f.people.map(function(x,k){return x.tribe+' #'+x.i+': '+pick(LINES[x.kind],x.i+f.day+k)})};
 }
 let seq=0,ctrl=null;
 function ollama(f,cb){
   const m=model.value.trim();if(!/^[A-Za-z0-9._:\/-]{1,40}$/.test(m)){cb(null,'invalid model name');return}
-  const prompt='You are '+f.persona+', a fictional, original Indian comedy commentator (not any real person). Write funny Hinglish lines about a synthetic business simulation. '+
+  const prompt='You are '+f.persona+', a fictional, original Indian comedy commentator (not any real person). Write funny, casual Hinglish lines (street-style banter like Kaisa hai be?, Kya kar raha hai bhai?) about a synthetic business simulation. '+
     'Rules: roast the DECISION, never any group of people; never mention gender, caste, religion, region, age, disability or real people; use ONLY these facts and numbers; keep each line under 25 words. '+
     'Facts: scenario '+f.scenario+', day '+f.day+' of 10, policy fee Rs '+f.action.fee+', explained '+f.action.explain+'%, credit Rs '+f.action.credit+
     ', buyers '+f.buy[0]+' -> '+f.buy[1]+' of 144, boycotting '+f.boycott[0]+' -> '+f.boycott[1]+', average trust '+f.trust+'%, contribution today Rs '+f.contribution+', mandate score '+f.mandate+'/100, events: '+(f.events.join(', ')||'none')+'. '+
@@ -1671,7 +1674,18 @@ function show(f,res,src){
   const ul=el('ul',{class:'cmt-r'});res.reactions.forEach(function(r,k){const li=el('li',{class:'mg-in'},'💬 '+r);li.style.animationDelay=(0.15*(k+1))+'s';ul.appendChild(li)});out.appendChild(ul);
   out.appendChild(el('div',{class:'note'},'Source: '+src+' · day '+f.day+' · numbers from the simulation log'));
   if(window.TIMotion&&typeof window.TIMotion.react==='function')window.TIMotion.react(f.people.map(function(x,k){return {i:x.i,text:res.reactions[k].split(': ').slice(1).join(': ')}}));
-  if(live.checked&&typeof TI.speak==='function')TI.speak(res.commentary+' … '+res.reactions.map(function(r){return r.split(': ').slice(1).join(': ')}).join(' … '),TI.persona);
+  if(live.checked)talk(res.commentary,res.reactions.map(function(r){return r.split(': ').slice(1).join(': ')}));
+}
+function voiceFor(){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices();return vs.find(function(v){return /hi-IN/.test(v.lang)})||vs.find(function(v){return /en-IN/.test(v.lang)})||null}
+function talk(main,lines){
+  const m=$('muteToggle');if((m&&m.checked)||!window.speechSynthesis||!window.SpeechSynthesisUtterance||document.body.classList.contains('research'))return;
+  try{speechSynthesis.cancel();const v=voiceFor();
+    const pr=(TI.api.PERSONAS||[]).find(function(q){return q.id===TI.persona})||{pitch:1,rate:1.05};
+    const say=function(t,pitch,rate,after){const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.pitch=Math.max(0,Math.min(2,pitch));u.rate=Math.max(0.6,Math.min(1.6,rate));if(after)u.onend=after;speechSynthesis.speak(u)};
+    say(main,pr.pitch||1,(pr.rate||1.05)*1.05,function(){if(window.TIMotion&&TIMotion.sfx)TIMotion.sfx('rimshot')});
+    const voices=[[1.9,1.3],[0.5,0.95],[1.4,1.45],[0.8,1.2]];
+    lines.forEach(function(t,k){const vv=voices[k%voices.length];say(t,vv[0],vv[1])});
+  }catch(e){}
 }
 document.addEventListener('ti:commit',function(){
   if(!live.checked)return;const my=++seq;
@@ -1682,8 +1696,25 @@ document.addEventListener('ti:commit',function(){
     ollama(f,function(res,err){if(my!==seq)return;if(res)show(f,res,'Ollama ('+model.value.trim()+', local)');else show(f,builtin(f),'built-in lines (Ollama '+err+')')});
   },60);
 });
-function cancel(){seq++;if(ctrl){try{ctrl.abort()}catch(e){}}out.textContent=''}
-document.addEventListener('ti:reset',cancel);document.addEventListener('ti:undo',cancel);
+function cancel(){seq++;if(ctrl){try{ctrl.abort()}catch(e){}}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}out.textContent='';coach()}
+const strip=el('div',{class:'coach',role:'navigation','aria-label':'Next step'});
+const vt=document.querySelector('.viewtoggle');if(vt&&vt.parentNode)vt.parentNode.insertBefore(strip,vt);
+let compared=false;
+function stepBtn(label,id,on,done){const b=el('button',{class:'coach-s'+(on?' on':'')+(done?' done':'')},(done?'✔ ':'')+label);b.onclick=function(){const t=$(id);if(!t)return;if(t.tagName==='BUTTON'){t.click()}else{t.scrollIntoView({block:'center',behavior:'smooth'});try{t.focus()}catch(e){}}};return b}
+function coach(){
+  if(!strip)return;const h=TI.session.history,day=h.length-1,end=day>=TI.api.DAYS;strip.textContent='';
+  const msg=day===0?'Kaisa hai be? Step 1: set a surcharge. Step 2: commit a day and watch the city react.':end?'Match khatam! Compare with the AI, rewind with Undo, or reset for a new future.':compared?'Ab kya? Undo to try another future, or keep playing to day 10.':'Nice! Keep committing days, or challenge the AI now.';
+  strip.appendChild(el('span',{class:'coach-m'},'🧭 '+msg));
+  strip.appendChild(stepBtn('1 · Set fee','fee',day===0,day>0));
+  strip.appendChild(stepBtn('2 · Commit day ▶','stepBtn',day===0||(!end&&!compared),day>0&&end));
+  strip.appendChild(stepBtn('3 · ⚔ Compare with AI','matchBtn',day>0&&!compared,compared));
+  strip.appendChild(stepBtn('4 · ⏪ Undo / try again','undoBtn',compared,false));
+}
+document.addEventListener('ti:commit',function(){compared=false;coach()});
+document.addEventListener('ti:compare',function(){compared=true;coach()});
+document.addEventListener('ti:reset',function(){compared=false;cancel()});document.addEventListener('ti:undo',function(){compared=false;cancel()});
+coach();
+const hi=el('div',{class:'cmt-c'},'🎙 '+GREET[0]+' Fee set kar aur “Commit day” daba. Phir dekh tamasha!');out.appendChild(hi);
 })();
 </script>
 
