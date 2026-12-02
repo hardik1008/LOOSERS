@@ -191,7 +191,7 @@ canvas#world{width:100%;display:block;cursor:pointer;touch-action:manipulation}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,158,67,.6)}50%{box-shadow:0 0 0 14px rgba(255,158,67,0)}}
 @media (prefers-reduced-motion:reduce){.cine-lines,.cine-mascot,.in-play{animation:none!important}.mg-in,#feed li.mg-in,.kpi .v.mg-pop{animation:none}}
 @media (max-width:640px){.ar-top{flex-direction:column}.in-title{font-size:40px}.ar-vs{font-size:48px}}
-main.grid>*{min-width:0}.news select,.news input[type=text],#persona,#voice{max-width:100%}#persona{width:100%}.cmt-box,.cmt-out,.coach{overflow-wrap:anywhere;word-break:break-word}.cmt-r{padding-left:18px}
+main.grid>*{min-width:0}.btnrow{align-items:center}.btnrow .chk,.hdr-controls .chk,.cmt-box>label.chk,.viewtoggle{align-items:center}.chk input[type=checkbox]{margin:0}label.note:has(#voice){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.coach-s{white-space:nowrap}.news select,.news input[type=text],#persona,#voice{max-width:100%}#persona{width:100%}.cmt-box,.cmt-out,.coach{overflow-wrap:anywhere;word-break:break-word}.cmt-r{padding-left:18px}
 .cmt-box{margin-top:10px;padding:10px;border:1px solid #3a4a5e;border-radius:12px;background:#17202b}.cmt-box>label.chk{font-weight:700}.cmt-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cmt-row label{display:flex;align-items:center;gap:6px;flex:1 1 180px}.cmt-row label[hidden]{display:none}.cmt-row select,.cmt-row input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px}.cmt-out{margin:6px 0;padding:8px;border-radius:10px;background:#1f2936;min-height:20px}.cmt-out:empty{display:none}.cmt-box .note{font-size:12px;margin:4px 0 0}.coach{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border-radius:12px;background:linear-gradient(90deg,#2a2216,#1a2230);border:1px solid #5a4a2f}.coach-m{flex:1 1 100%;font-weight:700;color:#ffd29a}.coach-s{font-size:12px;padding:5px 9px}.coach-s.on{background:var(--saffron);color:#111;border-color:var(--saffron);font-weight:800;animation:glow 1.8s ease-in-out infinite}.coach-s.done{opacity:.6}.cmt-out .cmt-c{font-weight:700;color:#ffe9c9}.cmt-r{margin:4px 0;padding-left:16px}.cmt-r li{margin:2px 0}
 </style>
 </head>
@@ -1208,8 +1208,9 @@ function buildStatic(){
   for(let t=0;t<8;t++){const a=t/8*TAU-Math.PI/2,[bx,by]=P(0.5+0.47*Math.cos(a),0.5+0.47*Math.sin(a)),st=TRIBE_STYLE[t],bw=40*s+14,bh=30*s+12;
     g.fillStyle='#2d3646';g.fillRect(bx-bw/2,by-bh,bw,bh);g.fillStyle='#384356';g.beginPath();g.moveTo(bx-bw/2-3,by-bh);g.lineTo(bx,by-bh-10*s-4);g.lineTo(bx+bw/2+3,by-bh);g.fill();
     g.fillStyle='rgba(255,214,140,0.6)';for(let r=0;r<2;r++)for(let q=0;q<3;q++)g.fillRect(bx-bw/2+5+q*(bw-10)/3,by-bh+6+r*(bh/2.4),(bw-10)/3-4,bh/4);
-    g.fillStyle=st.c;rr(g,bx-bw/2-6,by-bh-24*s-9,bw+12,11*s+6,3);g.fill();
-    g.fillStyle='#111';g.font='700 '+Math.round(6*s+5)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(st.m+' '+st.short,bx,by-bh-18*s-6)}
+    g.font='700 '+Math.round(6*s+5)+'px system-ui,sans-serif';const lab=st.m+' '+st.short,tw=Math.max(bw+12,g.measureText(lab).width+12),sx=Math.max(tw/2+4,Math.min(W-tw/2-4,bx));
+    g.fillStyle=st.c;rr(g,sx-tw/2,by-bh-24*s-9,tw,11*s+6,3);g.fill();
+    g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,sx,by-bh-18*s-6)}
   /* scenario venue at the centre */
   const vs=s*1.2;g.save();g.translate(gx,gy);
   if(sid==='commute'){g.fillStyle='#2a3140';for(let i=-3;i<=3;i++){g.fillRect(i*12*vs-1,6*vs,2,14*vs)}g.fillStyle='#455a64';g.fillRect(-46*vs,-30*vs,92*vs,6*vs);g.fillStyle='#78909c';g.fillRect(-42*vs,-24*vs,3*vs,24*vs);g.fillRect(39*vs,-24*vs,3*vs,24*vs);g.fillStyle='#ffca28';rr(g,-40*vs,-48*vs,80*vs,14*vs,4);g.fill();g.fillStyle='#111';g.font='700 '+Math.round(8*vs+3)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('🛺 E-RICKSHAW STAND',0,-41*vs)}
@@ -1525,7 +1526,7 @@ function drawWorld(t,dt){
     ctx.strokeStyle='rgba(159,216,255,0.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*0.1,H*0.82);ctx.lineTo(W*0.5,H*0.82);ctx.lineTo(W*0.9,H*0.82);ctx.moveTo(W*0.5,H*0.82);ctx.lineTo(W*0.5+W*0.4*Math.min(1,k*1.5),H*0.82-30*Math.min(1,k*1.5));ctx.stroke();
     ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#e3f2fd';ctx.fillText('⏪ REWOUND TO DAY '+rewindFx.day,cx,cy+r+28);ctx.font='600 12px system-ui';ctx.fillText('Exact saved snapshot restored · a new branch of the multiverse is open',cx,cy+r+48)}}
   ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(6,H-24,W-12,18);ctx.fillStyle='#dfe7ef';
-  ctx.fillText('Day '+e.day+' · ring colour: green buys, grey waits, red boycotts · pulses = modelled influence on recorded links · synthetic citizens'+(e.shock>0?' · ⚡ shock day':''),12,H-11);
+  let lg='Day '+e.day+' · ring colour: green buys, grey waits, red boycotts · pulses = modelled influence on recorded links · synthetic citizens'+(e.shock>0?' · ⚡ shock day':'');if(ctx.measureText(lg).width>W-24)lg='Day '+e.day+' · green buys · grey waits · red boycotts · pulses = modelled links'+(e.shock>0?' · ⚡ shock':'');if(ctx.measureText(lg).width>W-24)lg='Day '+e.day+' · green buy · grey wait · red boycott';ctx.fillText(lg,12,H-11);
 }
 
 /* ---------- Opening sequence (skippable, shown once per browser session) ---------- */
